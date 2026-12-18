@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El comedor - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body>
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>El comedor</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<!-- Dos columnas: texto y opciones a la izquierda, imagen fija a la derecha -->
+<div class="dos-columnas">
+<div class="escena">
+<img class="escena-img" src="img/06-comedor.webp" alt="Mesa larguísima con candelabros encendidos, un único plato servido y un hombre de capa negra de espaldas en la cabecera">
+</div>
+<div class="columna-texto">
+<!-- Texto de la escena -->
+<p>Una mesa larguísima, candelabros encendidos y un único plato servido. En la cabecera, de espaldas, un hombre de capa negra bebe de una copa. Sin volverse, dice: «Llegas a tiempo, viajero. Siéntate.» Su voz es amable, demasiado amable. La ventana que hay detrás de ti da al cementerio.</p>
+<!-- Opciones: elecciones que llevan a otras escenas -->
+<ul class="opciones">
+<li><a class="opcion" href="12-cena.html">Sentarte a cenar con el conde</a></li>
+<li><a class="opcion" href="04-cementerio.html">Saltar por la ventana al cementerio</a></li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+</body>
+</html>

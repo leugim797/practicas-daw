@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La bodega - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body data-sonido="goteo">
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>La bodega</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<div class="escena">
+<img class="escena-img" src="img/13-bodega.webp" alt="Bodega con barriles, un túnel al fondo y un barril vacío">
+</div>
+<!-- Texto de la escena -->
+<p>Barriles, telarañas y botellas con etiquetas de sangre de buey de hace siglos. Al fondo se abre un túnel y, junto a ti, un barril vacío lo bastante grande para esconderte. Oyes pasos arriba: Igor baja con una linterna.</p>
+<!-- Puzle deslizante: las fichas se crean desde el script; solo se mueven las contiguas al hueco (clic, Enter o flechas) -->
+<section id="puzle" class="puzle" aria-label="Puzle de la llave de los grilletes">
+<div id="tableroPuzle" class="puzle-tablero" role="group" aria-label="Tablero de 3 por 3. Con las flechas mueves una ficha hacia el hueco"></div>
+<div class="puzle-info">
+<p>Movimientos: <output id="contadorPuzle">0</output></p>
+<button class="btn" type="button" id="botonBarajar">Barajar de nuevo</button>
+</div>
+<p class="mensaje" id="mensajePuzle" role="status"></p>
+</section>
+<!-- Opciones: elecciones que llevan a otras escenas -->
+<ul class="opciones">
+<li><a class="opcion" href="18-cripta.html">Seguir por el túnel</a></li>
+<li><a class="opcion" href="21-barril.html">Esconderte en el barril</a></li>
+</ul>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// Puzle 3x3: "celdas" guarda qué ficha hay en cada casilla (0 = hueco); resuelto = 1..8 y hueco al final
+const LADO = 3;
+const MOVIMIENTOS_BARAJADO = 60;
+const SOLUCION = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+const seccionPuzle = document.getElementById("puzle");
+const tableroPuzle = document.getElementById("tableroPuzle");
+const contadorPuzle = document.getElementById("contadorPuzle");
+const mensajePuzle = document.getElementById("mensajePuzle");
+const botonBarajar = document.getElementById("botonBarajar");
+let celdas = SOLUCION.slice();
+let movimientos = 0;
+let resuelto = false;
+const botonesFicha = {};
+
+// Crea las 8 fichas una sola vez (así el foco no se pierde al moverlas); el trozo de imagen depende de su casilla correcta
+for (let numero = 1; numero <= 8; numero++) {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "puzle-ficha";
+  boton.setAttribute("aria-label", "Ficha " + numero);
+  const columnaOrigen = (numero - 1) % LADO;
+  const filaOrigen = Math.floor((numero - 1) / LADO);
+  // La imagen es 16:9 y el tablero cuadrado: se usa el recorte central (columnas 1.17 a 4.17 de 5.33 casillas de ancho)
+  boton.style.backgroundPosition = ((1 + 1 / 6 + columnaOrigen) / (16 / 3 - 1) * 100) + "% " + (filaOrigen * 50) + "%";
+  boton.innerHTML = '<span class="puzle-numero" aria-hidden="true">' + numero + "</span>";
+  boton.addEventListener("click", function () { moverFicha(numero); });
+  botonesFicha[numero] = boton;
+  tableroPuzle.appendChild(boton);
+}
+
+// Casillas contiguas (arriba, abajo, izquierda, derecha) a una casilla
+function vecinas(casilla) {
+  const fila = Math.floor(casilla / LADO);
+  const columna = casilla % LADO;
+  const lista = [];
+  if (fila > 0) lista.push(casilla - LADO);
+  if (fila < LADO - 1) lista.push(casilla + LADO);
+  if (columna > 0) lista.push(casilla - 1);
+  if (columna < LADO - 1) lista.push(casilla + 1);
+  return lista;
+}
+
+function estaResuelto() {
+  return celdas.every(function (ficha, casilla) { return ficha === SOLUCION[casilla]; });
+}
+
+// Coloca cada ficha en su casilla con la rejilla CSS
+function pintarTablero() {
+  celdas.forEach(function (ficha, casilla) {
+    if (ficha === 0) return;
+    botonesFicha[ficha].style.gridRow = Math.floor(casilla / LADO) + 1;
+    botonesFicha[ficha].style.gridColumn = (casilla % LADO) + 1;
+  });
+  // Orden del DOM = orden visual (Tab sigue la rejilla); mover un botón con foco lo pierde, así que se devuelve
+  const botonConFoco = document.activeElement;
+  celdas.forEach(function (ficha) { if (ficha !== 0) tableroPuzle.appendChild(botonesFicha[ficha]); });
+  if (botonConFoco && botonConFoco !== document.body) botonConFoco.focus();
+  contadorPuzle.textContent = movimientos;
+}
+
+// Mueve la ficha al hueco solo si son contiguas; devuelve true si se movió
+function intercambiarConHueco(ficha) {
+  const casilla = celdas.indexOf(ficha);
+  const hueco = celdas.indexOf(0);
+  if (vecinas(hueco).indexOf(casilla) === -1) return false;
+  celdas[hueco] = ficha;
+  celdas[casilla] = 0;
+  return true;
+}
+
+function moverFicha(ficha) {
+  if (resuelto || !intercambiarConHueco(ficha)) return;
+  movimientos++;
+  pintarTablero();
+  if (estaResuelto()) resolver();
+}
+
+// Acierto: llave al inventario (el motor avisa), fichas bloqueadas y destello
+function resolver() {
+  resuelto = true;
+  Juego.dar("llave");
+  seccionPuzle.classList.add("resuelto");
+  Object.keys(botonesFicha).forEach(function (numero) { botonesFicha[numero].disabled = true; });
+  mensajePuzle.tabIndex = -1;
+  mensajePuzle.focus();
+  mensajePuzle.className = "mensaje acierto";
+  mensajePuzle.textContent = "Las piezas encajan y, tras ellas, brilla una llave pequeña: la de los grilletes de Elena.";
+}
+
+// Baraja partiendo de la solución con movimientos válidos (siempre resoluble); evita deshacer el paso anterior y no deja el puzle resuelto
+function barajar() {
+  do {
+    celdas = SOLUCION.slice();
+    let casillaPrevia = -1;
+    for (let paso = 0; paso < MOVIMIENTOS_BARAJADO; paso++) {
+      const hueco = celdas.indexOf(0);
+      const candidatas = vecinas(hueco).filter(function (casilla) { return casilla !== casillaPrevia; });
+      const elegida = candidatas[Math.floor(Math.random() * candidatas.length)];
+      celdas[hueco] = celdas[elegida];
+      celdas[elegida] = 0;
+      casillaPrevia = hueco;
+    }
+  } while (estaResuelto());
+  movimientos = 0;
+  pintarTablero();
+}
+
+// Reinicio: si ya estaba resuelto, quita el estado de acierto y reactiva las fichas
+botonBarajar.addEventListener("click", function () {
+  resuelto = false;
+  seccionPuzle.classList.remove("resuelto");
+  Object.keys(botonesFicha).forEach(function (numero) { botonesFicha[numero].disabled = false; });
+  mensajePuzle.className = "mensaje";
+  mensajePuzle.textContent = "";
+  barajar();
+});
+
+// Flechas: la ficha que está al otro lado del hueco se desliza hacia la flecha pulsada
+tableroPuzle.addEventListener("keydown", function (evento) {
+  const desplazamientos = { ArrowLeft: 1, ArrowRight: -1, ArrowUp: LADO, ArrowDown: -LADO };
+  if (!(evento.key in desplazamientos)) return;
+  evento.preventDefault();
+  const hueco = celdas.indexOf(0);
+  const origen = hueco + desplazamientos[evento.key];
+  const mismaFila = Math.floor(origen / LADO) === Math.floor(hueco / LADO);
+  if (origen < 0 || origen >= LADO * LADO) return;
+  if (Math.abs(desplazamientos[evento.key]) === 1 && !mismaFila) return;
+  moverFicha(celdas[origen]);
+});
+
+barajar();
+</script>
+</body>
+</html>

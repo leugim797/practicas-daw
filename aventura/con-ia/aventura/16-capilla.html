@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La capilla - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body data-sonido="organo">
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>La capilla</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<!-- Dos columnas: texto y opciones a la izquierda, imagen fija a la derecha -->
+<div class="dos-columnas">
+<div class="escena">
+<img class="escena-img" src="img/16-capilla.webp" alt="Capilla pequeña con bancos rotos y un altar con una cruz y una estaca de espino blanco">
+</div>
+<div class="columna-texto">
+<!-- Texto de la escena -->
+<p>Una capilla pequeña, con bancos rotos y un altar cubierto de polvo. Sobre el altar, una cruz y una estaca de espino blanco con las iniciales del padre de Elena. Por las vidrieras ya se adivina un cielo grisáceo.</p>
+<!-- Opciones: elecciones que llevan a otras escenas -->
+<ul class="opciones">
+<li><a class="opcion" href="19-cripta-estaca.html">Estaca del altar</a></li>
+<li><a class="opcion" href="final-amanecer.html">Esperar al amanecer</a></li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// Al entrar se recoge la estaca del altar
+Juego.dar("estaca");
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El cobertizo - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body>
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>El cobertizo</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<!-- Dos columnas: texto y opciones a la izquierda, imagen fija a la derecha -->
+<div class="dos-columnas">
+<div class="escena">
+<img class="escena-img" src="img/09-cobertizo.webp" alt="Cobertizo con palas, sacos y una caja fuerte de madera con un candado de cuatro cifras">
+</div>
+<div class="columna-texto">
+<!-- Texto de la escena -->
+<p>Entre palas y sacos, una caja fuerte de madera con un candado de cuatro cifras. Dentro, algo largo envuelto en tela: una estaca de espino blanco. Una nota cuelga del candado: <em>«El año en que murió.»</em></p>
+<!-- Candado de 4 ruedas: cada rueda tiene botones arriba/abajo accesibles por teclado -->
+<form id="formularioCandado" class="candado" novalidate>
+<div class="candado-ruedas">
+<fieldset class="candado-rueda"><legend class="candado-etiqueta">Rueda 1</legend>
+<button type="button" class="candado-flecha" data-rueda="0" data-paso="1" aria-label="Rueda 1, subir cifra">▲</button>
+<output class="candado-cifra" aria-live="polite">0</output>
+<button type="button" class="candado-flecha" data-rueda="0" data-paso="-1" aria-label="Rueda 1, bajar cifra">▼</button></fieldset>
+<fieldset class="candado-rueda"><legend class="candado-etiqueta">Rueda 2</legend>
+<button type="button" class="candado-flecha" data-rueda="1" data-paso="1" aria-label="Rueda 2, subir cifra">▲</button>
+<output class="candado-cifra" aria-live="polite">0</output>
+<button type="button" class="candado-flecha" data-rueda="1" data-paso="-1" aria-label="Rueda 2, bajar cifra">▼</button></fieldset>
+<fieldset class="candado-rueda"><legend class="candado-etiqueta">Rueda 3</legend>
+<button type="button" class="candado-flecha" data-rueda="2" data-paso="1" aria-label="Rueda 3, subir cifra">▲</button>
+<output class="candado-cifra" aria-live="polite">0</output>
+<button type="button" class="candado-flecha" data-rueda="2" data-paso="-1" aria-label="Rueda 3, bajar cifra">▼</button></fieldset>
+<fieldset class="candado-rueda"><legend class="candado-etiqueta">Rueda 4</legend>
+<button type="button" class="candado-flecha" data-rueda="3" data-paso="1" aria-label="Rueda 4, subir cifra">▲</button>
+<output class="candado-cifra" aria-live="polite">0</output>
+<button type="button" class="candado-flecha" data-rueda="3" data-paso="-1" aria-label="Rueda 4, bajar cifra">▼</button></fieldset>
+</div>
+<p class="mensaje" id="mensajeCandado" role="status"></p>
+<div class="candado-acciones"><button class="btn" type="submit" id="botonProbar">Probar</button></div>
+</form>
+<!-- Opciones: elecciones que llevan a otras escenas -->
+<ul class="opciones">
+<li id="opcionCripta" hidden><a class="opcion" href="19-cripta-estaca.html">Entrar en la cripta con la estaca</a></li>
+<li><a class="opcion" href="04-cementerio.html">Volver al cementerio</a></li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// Candado: guarda la cifra de cada rueda, las mueve con las flechas y compara con la combinación al probar
+const COMBINACION = "1476";
+const formularioCandado = document.getElementById("formularioCandado");
+const mensajeCandado = document.getElementById("mensajeCandado");
+const botonProbar = document.getElementById("botonProbar");
+const opcionCripta = document.getElementById("opcionCripta");
+const pantallasCifra = formularioCandado.querySelectorAll(".candado-cifra");
+const cifras = [0, 0, 0, 0];
+
+// Las cifras dan la vuelta: de 9 sube a 0 y de 0 baja a 9
+formularioCandado.addEventListener("click", function (evento) {
+  const flecha = evento.target.closest(".candado-flecha");
+  if (!flecha) return;
+  const rueda = Number(flecha.dataset.rueda);
+  cifras[rueda] = (cifras[rueda] + Number(flecha.dataset.paso) + 10) % 10;
+  pantallasCifra[rueda].textContent = cifras[rueda];
+});
+
+formularioCandado.addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  if (botonProbar.disabled) return;
+  if (cifras.join("") === COMBINACION) {
+    // Acierto: apertura, estaca al inventario (el motor avisa) y camino a la cripta
+    Juego.dar("estaca");
+    formularioCandado.classList.add("abierto");
+    formularioCandado.querySelectorAll("button").forEach(function (boton) { boton.disabled = true; });
+    mensajeCandado.className = "mensaje acierto";
+    mensajeCandado.textContent = "El candado cede con un chasquido. Dentro, envuelta en tela, hay una estaca de espino blanco.";
+    opcionCripta.hidden = false;
+    Juego.actualizarEnlaces();
+  } else {
+    // Fallo: mensaje y sacudida breve (la animación se reinicia en cada intento)
+    mensajeCandado.className = "mensaje fallo";
+    mensajeCandado.textContent = "El candado no cede.";
+    formularioCandado.classList.remove("sacudida");
+    void formularioCandado.offsetWidth;
+    formularioCandado.classList.add("sacudida");
+  }
+});
+</script>
+</body>
+</html>

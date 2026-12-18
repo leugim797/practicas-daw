@@ -1,0 +1,240 @@
+/* Fuentes locales (la coma de la carpeta va codificada como %2C) */
+@font-face {
+  font-family: "Alegreya";
+  src: url("../fuentes/Alegreya/Alegreya-VariableFont_wght.ttf") format("truetype");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Alegreya";
+  src: url("../fuentes/Alegreya/Alegreya-Italic-VariableFont_wght.ttf") format("truetype");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Alegreya SC";
+  src: url("../fuentes/Alegreya_SC/AlegreyaSC-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Alegreya SC";
+  src: url("../fuentes/Alegreya_SC/AlegreyaSC-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Variables de DESIGN.md sección 2 (escalas neutras, principal y acento usadas + roles) */
+:root {
+  --neutro-50: #f7f5fe; --neutro-300: #c1bfca; --neutro-400: #a1a0ac; --neutro-500: #868491;
+  --neutro-800: #403e47; --neutro-900: #2b2a32; --neutro-950: #1b1a20;
+  --principal-200: #d8d3fe; --principal-400: #a28dff; --principal-600: #6e51c9; --principal-700: #583da6;
+  --principal-800: #432984; --principal-900: #2e1664;
+  --acento-100: #ffe7cb; --acento-200: #fed097; --acento-300: #edb56e;
+
+  --fondo: var(--neutro-950); --panel: rgb(27 26 32 / .88); --banda: rgb(27 26 32 / .55);
+  --borde: var(--neutro-800); --borde-control: var(--neutro-500);
+  --texto: var(--neutro-50); --texto-2: var(--neutro-300);
+  --accion: var(--principal-600); --accion-h: var(--principal-700); --sobre-accion: #ffffff;
+  --arcano: var(--principal-400); --runa: var(--principal-200);
+  --vela: var(--acento-300); --foco: var(--acento-200);
+  --mayor: #edb56e; --menor: #8cbcf0; --correcto: #6cc78a; --peligro: #f07a6c;
+  --sellado: #a1a0ac; --anclado: #edb56e;
+  --tinta: #3e2500; --tinta-2: #4a3d33; --tinta-mayor: #593801; --tinta-menor: #1f3f73;
+  --tinta-correcto: #163d25; --tinta-error: #6e160f;
+  --oscuridad: rgb(8 6 14);
+  --sombra-panel: 0 1px 2px rgb(0 0 0 / .5), 0 8px 24px rgb(0 0 0 / .45);
+  --brillo-arcano: 0 0 0 1px var(--principal-400), 0 0 24px rgb(162 141 255 / .45);
+
+  --fuente-texto: "Alegreya", "Palatino Linotype", "Book Antiqua", Palatino, "Noto Serif", Georgia, serif;
+  --fuente-rotulo: "Alegreya SC", "Alegreya", "Palatino Linotype", Palatino, Georgia, serif;
+  --t-etiqueta: calc(13 * var(--u)); --t-base: calc(16 * var(--u)); --t-libro: calc(20 * var(--u));
+
+  /* Unidad del lienzo: 1 = 1 px del lienzo 1376×768 escalado para caber entero (contain) */
+  --u: min(calc(100vw / 1376), calc(100vh / 768));
+}
+
+/* Página: sin scroll, el lienzo se centra entero y lo que sobra son franjas de --fondo */
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fondo); }
+/* body fijo: el lienzo queda dentro de él y no crea scroll en la página */
+body { position: fixed; inset: 0; }
+body { font-family: var(--fuente-texto); font-size: var(--t-base); color: var(--texto); }
+#lienzo {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(1376 * var(--u)); height: calc(768 * var(--u));
+  transform: translate(-50%, -50%); overflow: hidden;
+}
+#fondoHabitacion { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; user-select: none; -webkit-user-drag: none; }
+/* Velo de oscuridad: opacidad = velas apagadas × .12 (la fija la tanda de velas) */
+#velo-oscuridad { position: absolute; inset: 0; z-index: 1; background: var(--oscuridad); opacity: 0; pointer-events: none; transition: opacity 600ms; }
+
+/* Capa SVG de la escena (anillos): el propio SVG no recibe clics, solo las bandas */
+#escena { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+/* Anillos: banda translúcida, separadores violeta, runas claras */
+.anillo { outline: none; cursor: grab; }
+.anillo .banda { fill: var(--banda); stroke: var(--principal-800); stroke-width: 1; fill-rule: evenodd; pointer-events: all; }
+.anillo:hover .banda { stroke: var(--arcano); stroke-width: 2; }
+.anillo:focus-visible .banda { stroke: var(--foco); stroke-width: 2; }
+.anillo.arrastrando { cursor: grabbing; }
+.anillo.arrastrando .banda { fill: var(--principal-900); }
+.anillo .runa { fill: none; stroke: var(--runa); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.anillo.sellado .runa { stroke: var(--sellado); opacity: .5; }
+.anillo.anclado .banda { stroke: var(--anclado); stroke-dasharray: 6 4; }
+.anillo .giro { transform-origin: 697px 298px; transition: transform 150ms ease-out; }
+.anillo.arrastrando .giro { transition: none; }
+.anillo .insignia circle { fill: var(--panel); stroke: var(--sellado); stroke-width: 1; }
+.anillo .insignia path, .anillo .insignia text { stroke: var(--sellado); fill: none; stroke-width: 1.5; stroke-linecap: round; }
+.anillo.anclado .insignia circle, .anillo.anclado .insignia text { stroke: var(--anclado); fill: var(--anclado); }
+.anillo .insignia { pointer-events: none; }
+/* Temblor del anillo sellado (300 ms) */
+.anillo .temblor.tiembla { animation: temblor 300ms linear; }
+@keyframes temblor { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+#indice-runa { fill: var(--vela); }
+
+/* Aviso arriba centrado (480,12 · 432×56): entra con fundido, dura 4 s */
+#aviso {
+  position: absolute; left: calc(480 * var(--u)); top: calc(12 * var(--u));
+  width: calc(432 * var(--u)); height: calc(56 * var(--u)); box-sizing: border-box;
+  z-index: 50; display: flex; align-items: center; gap: calc(12 * var(--u)); padding: 0 calc(16 * var(--u));
+  background: var(--panel); border: 1px solid var(--arcano); border-radius: calc(8 * var(--u)); box-shadow: var(--sombra-panel);
+  font-size: var(--t-base); line-height: 1.15; opacity: 0; pointer-events: none; transition: opacity 200ms;
+}
+#aviso[hidden] { display: none; }
+#aviso.visible { opacity: 1; }
+#aviso.repetida { border-color: var(--mayor); }
+#aviso.peligro { border-color: var(--peligro); }
+
+/* Pistas en los anillos: trazo de 3 px del color de la pista e insignia con el símbolo (palabra en el panel y aria) */
+.anillo.pista-mayor .banda { stroke: var(--mayor); stroke-width: 3; }
+.anillo.pista-menor .banda { stroke: var(--menor); stroke-width: 3; }
+.anillo.pista-correcta .banda { stroke: var(--correcto); stroke-width: 3; }
+/* Repite el anclado tras las pistas: el anclado manda sobre el color de la pista (mismo selector, va después) */
+.anillo.anclado .banda { stroke: var(--anclado); }
+/* Foco de teclado: va tras pistas y anclado para ganarles; trazo más grueso que cualquier otro estado */
+.anillo.anillo:focus-visible .banda { stroke: var(--foco); stroke-width: 4; stroke-dasharray: none; }
+.anillo .insignia .simbolo { stroke: none; fill: var(--texto); }
+.anillo.pista-mayor .insignia circle { stroke: var(--mayor); stroke-width: 2; }
+.anillo.pista-menor .insignia circle { stroke: var(--menor); stroke-width: 2; }
+.anillo.pista-correcta .insignia circle { stroke: var(--correcto); stroke-width: 2; }
+.anillo.pista-mayor .insignia .simbolo { fill: var(--mayor); }
+.anillo.pista-menor .insignia .simbolo { fill: var(--menor); }
+.anillo.pista-correcta .insignia .simbolo { fill: var(--correcto); }
+.anillo.sellado .insignia circle, .anillo.anclado .insignia circle { stroke-width: 1; }
+
+/* HUD: paneles de cristal ahumado (z 10) y botones; medidas de DESIGN-zonas.md en unidades del lienzo */
+.panel {
+  position: absolute; z-index: 10; box-sizing: border-box; padding: calc(12 * var(--u));
+  background: var(--panel); border: 1px solid var(--borde); border-radius: calc(8 * var(--u)); box-shadow: var(--sombra-panel);
+}
+.panel h2 { margin: 0; font-family: var(--fuente-rotulo); font-size: var(--t-base); font-weight: 700; line-height: 1.15; color: var(--texto-2); }
+.panel .ayuda { margin: 0; font-size: var(--t-etiqueta); color: var(--texto-2); }
+button { font-family: var(--fuente-texto); }
+button:focus-visible { outline: calc(2 * var(--u)) solid var(--foco); outline-offset: calc(3 * var(--u)); }
+
+/* Invocar (608,692 · 176×56) */
+#botonInvocar {
+  position: absolute; z-index: 10; left: calc(608 * var(--u)); top: calc(692 * var(--u)); width: calc(176 * var(--u)); height: calc(56 * var(--u));
+  font-family: var(--fuente-rotulo); font-size: calc(25 * var(--u)); font-weight: 700; color: var(--sobre-accion);
+  background: var(--accion); border: 0; border-radius: calc(8 * var(--u)); box-shadow: var(--brillo-arcano); cursor: pointer;
+}
+#botonInvocar:hover:not(:disabled) { background: var(--accion-h); box-shadow: 0 0 0 1px var(--principal-400), 0 0 32px rgb(162 141 255 / .7); }
+#botonInvocar:active:not(:disabled) { background: var(--principal-800); transform: translateY(calc(1 * var(--u))); }
+#botonInvocar:disabled { background: var(--neutro-800); color: var(--neutro-500); box-shadow: none; cursor: default; }
+
+/* Pistas de la última invocación (284,92 · 184×240): filas de 34 */
+#panelPistas { left: calc(284 * var(--u)); top: calc(92 * var(--u)); width: calc(184 * var(--u)); height: calc(240 * var(--u)); display: flex; flex-direction: column; gap: calc(2 * var(--u)); }
+#panelPistas h2 { font-weight: 700; }
+#panelPistas[hidden], #panelPistas [hidden] { display: none; }
+#listaPistas { list-style: none; margin: 0; padding: 0; }
+.pista { display: flex; align-items: center; gap: calc(8 * var(--u)); height: calc(34 * var(--u)); font-size: var(--t-base); }
+.pista-anillo { width: calc(14 * var(--u)); color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.pista-simbolo { width: calc(16 * var(--u)); text-align: center; }
+.pista-palabra { font-weight: 700; }
+.runa-icono { width: calc(22 * var(--u)); height: calc(22 * var(--u)); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#listaPistas .pista-mayor { color: var(--mayor); }
+#listaPistas .pista-menor { color: var(--menor); }
+#listaPistas .pista-correcta { color: var(--correcto); }
+#listaPistas .pista-anillo { color: var(--texto-2); }
+
+/* Maná (920,160 · 112×284): 10 segmentos de 88×18 (hueco 4) de abajo arriba */
+#panelMana { left: calc(920 * var(--u)); top: calc(160 * var(--u)); width: calc(112 * var(--u)); height: calc(284 * var(--u)); display: flex; flex-direction: column; gap: calc(4 * var(--u)); }
+.mana-cabecera { display: flex; justify-content: space-between; align-items: baseline; height: calc(24 * var(--u)); }
+.mana-cifra { font-size: var(--t-libro); font-weight: 700; font-variant-numeric: tabular-nums; }
+.mana-segmentos { display: flex; flex-direction: column-reverse; gap: calc(4 * var(--u)); }
+.segmento { height: calc(18 * var(--u)); box-sizing: border-box; border: 1px solid var(--borde-control); border-radius: calc(4 * var(--u)); }
+.segmento.lleno { background: var(--arcano); border-color: var(--arcano); box-shadow: 0 0 calc(8 * var(--u)) rgb(162 141 255 / .45); }
+.segmento.gana { animation: destello 300ms ease-out; }
+@keyframes destello { 0% { opacity: .3; } 100% { opacity: 1; } }
+.mana-sin { font-size: var(--t-etiqueta); line-height: 1; color: var(--peligro); }
+#panelMana.sin-mana .mana-cifra { color: var(--peligro); }
+
+/* Botones secundarios: Reiniciar (920,456), Sonido (920,508), Cerrar (1312,16 · 48×48) y los del diálogo */
+.secundario {
+  box-sizing: border-box; background: var(--panel); color: var(--texto); font-size: var(--t-base);
+  border: 1px solid var(--borde-control); border-radius: calc(8 * var(--u)); cursor: pointer;
+}
+.secundario:hover { border-color: var(--arcano); color: var(--principal-200); }
+#botonReiniciar, #botonSonido { position: absolute; z-index: 10; left: calc(920 * var(--u)); width: calc(112 * var(--u)); height: calc(44 * var(--u)); }
+#botonReiniciar { top: calc(456 * var(--u)); }
+#botonSonido { top: calc(508 * var(--u)); }
+/* Sonido silenciado: se apaga el color además de tachar la nota */
+#botonSonido[aria-pressed="false"] { color: var(--neutro-400); }
+.nota-tachada { text-decoration: line-through; }
+
+/* Diálogo de confirmación (z 30): panel de 400 centrado sobre velo */
+#dialogoReiniciar, #dialogoProfesor { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgb(8 6 14 / .6); }
+#dialogoReiniciar[hidden], #dialogoProfesor[hidden] { display: none; }
+/* Modo profesor: título, runas de la solución y su valor */
+#dialogoProfesor h2 { margin: 0 0 calc(12 * var(--u)); font-family: var(--fuente-rotulo); font-size: calc(25 * var(--u)); }
+#runasProfesor { display: flex; justify-content: center; gap: calc(16 * var(--u)); margin-bottom: calc(12 * var(--u)); color: var(--runa); }
+#runasProfesor .runa-icono { width: calc(44 * var(--u)); height: calc(44 * var(--u)); }
+#valorProfesor { text-align: center; }
+.dialogo { width: calc(400 * var(--u)); box-sizing: border-box; padding: calc(24 * var(--u)); background: var(--panel); border: 1px solid var(--borde); border-radius: calc(8 * var(--u)); box-shadow: var(--sombra-panel); }
+.dialogo p { margin: 0 0 calc(24 * var(--u)); font-size: var(--t-libro); line-height: 1.5; }
+.dialogo-botones { display: flex; gap: calc(12 * var(--u)); justify-content: flex-end; }
+.dialogo-botones .secundario { min-width: calc(112 * var(--u)); height: calc(44 * var(--u)); }
+.secundario.destruye { border-color: var(--peligro); }
+
+/* Velas (SVG): encendida con halo, apagada con mecha y humo 1 s, última teñida de peligro que late 1,6 s */
+.vela .halo { fill: var(--vela); opacity: .22; transform-box: fill-box; transform-origin: 50% 50%; }
+.vela .cera-apagada { display: none; }
+.vela .humo { fill: none; stroke: var(--texto-2); stroke-width: 2; stroke-linecap: round; opacity: 0; }
+.vela.apagada .halo, .vela.apagada .cera-encendida { display: none; }
+.vela.apagada .cera-apagada { display: inline; }
+.vela.humeando .humo { animation: humo 1s ease-out; }
+.vela.ultima .halo { fill: var(--peligro); animation: late 1.6s ease-in-out infinite; }
+.zona-vela { fill: transparent; pointer-events: all; cursor: help; }
+@keyframes humo { 0% { opacity: .8; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes late { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+/* Viñeta roja de 30 % en los bordes con la última vela */
+#vineta-peligro { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 600ms; box-shadow: inset 0 0 calc(120 * var(--u)) calc(10 * var(--u)) color-mix(in srgb, var(--peligro) 30%, transparent); }
+#vineta-peligro.visible { opacity: 1; }
+
+/* Pergamino: zona del atril (16,552 · 232×136) y vista a pantalla completa (z 20) */
+.zona-atril { position: absolute; z-index: 10; left: calc(16 * var(--u)); top: calc(552 * var(--u)); width: calc(232 * var(--u)); height: calc(136 * var(--u)); background: transparent; border: 0; border-radius: calc(8 * var(--u)); cursor: pointer; outline: none; }
+#vistaPergamino { position: absolute; inset: 0; z-index: 20; }
+#vistaPergamino[hidden] { display: none; }
+#vistaPergamino .fondo-vista { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
+#historial { position: absolute; left: calc(208 * var(--u)); top: calc(144 * var(--u)); width: calc(960 * var(--u)); height: calc(488 * var(--u)); box-sizing: border-box; color: var(--tinta); }
+#historial h2 { margin: 0; height: calc(36 * var(--u)); font-family: var(--fuente-texto); font-size: calc(25 * var(--u)); font-weight: 700; line-height: 1.15; }
+#listaHistorial { list-style: none; margin: 0; padding: 0; }
+.intento { display: grid; grid-template-columns: calc(112 * var(--u)) repeat(5, 1fr); align-items: center; height: calc(88 * var(--u)); border-top: 1px solid var(--tinta-2); font-size: var(--t-libro); }
+.intento.vacio { color: var(--tinta-2); opacity: .6; }
+.intento-numero { font-family: var(--fuente-texto); font-weight: 700; }
+.intento-celda { display: flex; align-items: center; gap: calc(6 * var(--u)); }
+.intento .runa-icono { width: calc(28 * var(--u)); height: calc(28 * var(--u)); }
+.intento .pista-mayor { color: var(--tinta-mayor); }
+.intento .pista-menor { color: var(--tinta-menor); }
+.intento .pista-correcta { color: var(--tinta-correcto); }
+#botonCerrarPergamino { position: absolute; left: calc(1320 * var(--u)); top: calc(12 * var(--u)); width: calc(44 * var(--u)); height: calc(44 * var(--u)); font-size: calc(20 * var(--u)); line-height: 1; padding: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anillo .giro, #aviso, #velo-oscuridad, #vineta-peligro { transition-duration: 1ms; }
+  .anillo .temblor.tiembla { animation: none; }
+  .vela.ultima .halo,.vela.humeando .humo, .segmento.gana { animation: none; }
+}

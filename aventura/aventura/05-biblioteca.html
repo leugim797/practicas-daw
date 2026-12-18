@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La biblioteca - La Mansión del Conde Vladislav</title>
+<style>
+
+/* Variables: paleta y espaciado reutilizados en toda la página.
+   --noche fondo de página y campos · --tinta paneles y opciones · --borde líneas y marcos
+   --hueso texto principal · --niebla texto secundario y deshabilitado · --oro títulos, enlaces y foco
+   --sangre fondo de botones y opciones al pasar el ratón · --sangre-viva borde de acento y mensajes de error
+   --sangre-hover botón al pasar el ratón · --luna tono frío para detalles de luz
+   --s1..--s4 escala de espaciado (0,5 / 1 / 1,5 / 2,5 rem) · --fuente tipografía serif de ambiente gótico */
+:root{--noche:#0e0b14;--tinta:#1a1424;--borde:#3a2f4d;--hueso:#e8dfcc;--niebla:#9a9fb5;--oro:#c9a45c;
+--sangre:#8c1c2b;--sangre-viva:#e04e5f;--sangre-hover:#a82f40;--luna:#cfd8e6;--s1:.5rem;--s2:1rem;--s3:1.5rem;--s4:2.5rem;
+--fuente:Georgia,"Times New Roman",serif}
+/* Base: caja con padding incluido, fondo oscuro y tipografía legible */
+*{box-sizing:border-box}
+body{margin:0;background:var(--noche);color:var(--hueso);font-family:var(--fuente);font-size:1.15rem;line-height:1.7}
+/* Columna central de lectura, título y párrafos */
+.wrap{max-width:46rem;margin:0 auto;padding:var(--s2)}
+h1{font-size:2.4rem;color:var(--oro);letter-spacing:.02em;line-height:1.2;margin:var(--s2) 0}
+p{max-width:62ch}
+/* Enlaces: dorados, con contraste sobre el fondo; foco visible para teclado */
+a{color:var(--oro);text-decoration:underline;transition:color .2s}
+a:hover{color:var(--hueso)}
+a:focus-visible,button:focus-visible,input:focus-visible,area:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+/* Imágenes: se adaptan al ancho y llevan marco de la paleta */
+img{max-width:100%;height:auto;display:block;border:1px solid var(--borde);border-radius:4px;background:var(--tinta)}
+/* Opciones de la historia: lista de enlaces con aspecto de botón */
+.opciones{list-style:none;margin:var(--s3) 0;padding:0;display:grid;gap:var(--s1)}
+.opciones a{display:block;padding:.9rem 1.1rem;background:var(--tinta);color:var(--hueso);text-decoration:none;
+border-left:3px solid var(--borde);border-radius:4px;transition:all .2s}
+.opciones a:hover,.opciones a:focus-visible{background:var(--sangre);border-left-color:var(--sangre-viva);transform:translateX(6px)}
+/* Botones (.btn): medida táctil mínima de 44 px y estado deshabilitado */
+.btn{display:inline-block;min-height:44px;padding:.8rem 1.6rem;background:var(--sangre);color:var(--hueso);
+border:1px solid var(--sangre-viva);border-radius:4px;font:inherit;text-decoration:none;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--sangre-hover);color:var(--hueso)}
+.btn:disabled{background:var(--tinta);color:var(--niebla);border-color:var(--borde);cursor:not-allowed}
+/* Texto auxiliar: .sec nota secundaria, .pista cursiva */
+.pista{font-style:italic}
+/* Contenedor de la imagen de escena */
+.escena{position:relative}
+/* Formularios: campo de texto con su etiqueta */
+.campo{margin:var(--s3) 0}
+label{display:block;margin-bottom:var(--s1)}
+input[type=text]{width:100%;padding:.7rem;background:var(--noche);color:var(--hueso);border:1px solid var(--niebla);border-radius:4px;font:inherit}
+input[type=text]:focus{border-color:var(--oro)}
+/* Mensaje de error del formulario (se oculta si está vacío) */
+.error{background:var(--tinta);color:var(--sangre-viva);padding:.5rem .8rem;border-radius:4px;margin:var(--s1) 0}
+.error:empty{display:none}
+</style>
+</head>
+<body>
+<main class="wrap">
+<!-- Cabecera: título de la escena -->
+<h1>La biblioteca</h1>
+<!-- Imagen de la escena -->
+<div class="escena">
+<img src="img/05-biblioteca.svg" width="800" height="450" alt="Biblioteca de miles de libros polvorientos con un atril y un pergamino escrito con tinta roja">
+</div>
+<!-- Texto de la escena -->
+<p>Miles de libros polvorientos y un olor a cera. Sobre el atril hay un pergamino con una frase escrita con tinta roja: <em>«Cuanto más grande soy, menos me ves. ¿Qué soy?»</em> Al pie, un dibujo de una estantería que parece girar si aciertas.</p>
+<!-- Opciones: elecciones que llevan a otras escenas -->
+<form id="formularioAcertijo" novalidate>
+<div class="campo"><label for="campoRespuesta">¿Qué soy?</label>
+<input type="text" id="campoRespuesta" name="respuesta" autocomplete="off" aria-describedby="mensajeError"></div>
+<p class="error" id="mensajeError" role="alert"></p>
+<button class="btn" type="submit">Responder</button>
+</form>
+<ul class="opciones">
+<li><a href="03-vestibulo.html">Volver al vestíbulo</a></li>
+</ul>
+<!-- Pie: fin del contenido -->
+</main>
+<script>
+// Comprueba la respuesta ignorando mayúsculas y espacios; si acierta avanza, si no avisa y devuelve el foco al campo
+document.getElementById("formularioAcertijo").addEventListener("submit",function(evento){
+evento.preventDefault();
+var respuesta=document.getElementById("campoRespuesta").value;
+respuesta=respuesta.toLowerCase().replace(/\s+/g,'');
+if(respuesta==="oscuridad"){location.href="11-pasadizo.html";}
+else{document.getElementById("mensajeError").textContent="La estantería no se mueve. Esa no es la respuesta.";document.getElementById("campoRespuesta").focus();}
+});
+</script>
+</body>
+</html>

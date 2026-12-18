@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La galería de retratos - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body>
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>La galería de retratos</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<div class="escena">
+<img class="escena-img" src="img/08-galeria.webp" alt="Galería con tres retratos en fila, una dama, un soldado y un caballero, con un pequeño espejo bajo cada uno">
+<!-- Retratos pulsables sobre la imagen (posición ajustada a la imagen real); el texto aparece al pasar el ratón o enfocar -->
+<a class="zona retrato retrato--izq" href="15-torre.html" aria-label="Retrato de la dama" style="left:15%;top:28%;width:12.5%;height:50.5%"><span class="zona-texto">Su espejo muestra un reflejo. Se abre una trampilla.</span></a>
+<a class="zona retrato" href="15-torre.html" aria-label="Retrato del soldado" style="left:44%;top:28%;width:12.5%;height:50.5%"><span class="zona-texto">Su espejo muestra un reflejo. Se abre una trampilla.</span></a>
+<a class="zona retrato retrato--der" href="14-dormitorio.html" aria-label="Retrato del caballero" style="left:72.8%;top:28%;width:12.5%;height:50.5%"><span class="zona-texto">Su espejo está vacío: no hay reflejo. Conduce al dormitorio del conde.</span></a>
+</div>
+<!-- Texto de la escena -->
+<p>La galería está llena de retratos de la familia del Conde. Tres cuadros en fila te observan: una dama, un soldado y un caballero. Dicen que los vampiros no se reflejan en los espejos, y bajo cada retrato cuelga un pequeño espejo.</p>
+<p class="nota">Pasa el ratón sobre cada retrato.</p>
+<!-- Minijuego de memoria: las cartas se crean desde el script al cargar (barajadas) -->
+<section id="juegoMemoria" class="memoria" aria-labelledby="tituloMemoria">
+<h2 id="tituloMemoria" class="memoria-info">Los retratos se esconden: encuentra las tres parejas</h2>
+<div id="tableroMemoria" class="memoria-tablero"></div>
+<p class="memoria-info">Intentos: <output id="contadorIntentos">0</output></p>
+<p class="mensaje" id="mensajeMemoria" role="status"></p>
+</section>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// La primera vez que se mira el espejo de un retrato (ratón o teclado) se apunta la pista en el bloc
+document.querySelectorAll(".retrato").forEach(function (retrato) {
+  ["mouseenter", "focus"].forEach(function (nombreEvento) {
+    retrato.addEventListener(nombreEvento, function () { Juego.anotar("nota-retratos"); });
+  });
+});
+
+// Memoria: 3 parejas de retratos, elegidas entre los 6 antepasados y barajadas al cargar; al completarlas se obtiene el crucifijo
+const RETRATOS = [
+  { id: "dama", nombre: "Dama" },
+  { id: "soldado", nombre: "Soldado" },
+  { id: "caballero", nombre: "Caballero" },
+  { id: "nina", nombre: "Niña" },
+  { id: "erudito", nombre: "Erudito" },
+  { id: "obispo", nombre: "Obispo" }
+];
+const PAREJAS_EN_JUEGO = 3;
+const PAUSA_FALLO_MS = 900;
+const tableroMemoria = document.getElementById("tableroMemoria");
+const juegoMemoria = document.getElementById("juegoMemoria");
+const mensajeMemoria = document.getElementById("mensajeMemoria");
+const contadorIntentos = document.getElementById("contadorIntentos");
+let cartasVolteadas = [];
+let parejasEncontradas = 0;
+let intentos = 0;
+let tableroBloqueado = false;
+
+// Baraja Fisher-Yates para que cada carga tenga otro orden
+function barajar(lista) {
+  for (let posicion = lista.length - 1; posicion > 0; posicion--) {
+    const otra = Math.floor(Math.random() * (posicion + 1));
+    [lista[posicion], lista[otra]] = [lista[otra], lista[posicion]];
+  }
+  return lista;
+}
+
+// El aria-label dice el estado y el retrato solo si la carta está boca arriba (no se destapa a lectores de pantalla)
+function actualizarEtiqueta(carta) {
+  const arriba = carta.classList.contains("volteada") || carta.classList.contains("encontrada");
+  const numero = carta.dataset.numero;
+  carta.setAttribute("aria-label", arriba ? "Carta " + numero + ", boca arriba: " + carta.dataset.nombre : "Carta " + numero + ", boca abajo");
+}
+
+function crearCarta(retrato, numero) {
+  const carta = document.createElement("button");
+  carta.type = "button";
+  carta.className = "memoria-carta memoria-carta--" + retrato.id;
+  carta.dataset.retrato = retrato.id;
+  carta.dataset.nombre = retrato.nombre;
+  carta.dataset.numero = numero;
+  carta.innerHTML = '<span class="memoria-giro"><span class="memoria-cara memoria-dorso" aria-hidden="true">✦</span>' +
+    '<span class="memoria-cara memoria-frente" aria-hidden="true"><span class="memoria-nombre">' + retrato.nombre + '</span></span></span>';
+  actualizarEtiqueta(carta);
+  return carta;
+}
+
+const retratosEnJuego = barajar(RETRATOS.slice()).slice(0, PAREJAS_EN_JUEGO);
+barajar(retratosEnJuego.concat(retratosEnJuego)).forEach(function (retrato, posicion) {
+  tableroMemoria.appendChild(crearCarta(retrato, posicion + 1));
+});
+
+// Compara las dos cartas volteadas: si coinciden se quedan, si no se giran de nuevo tras una pausa
+function comprobarPareja() {
+  const [primera, segunda] = cartasVolteadas;
+  intentos++;
+  contadorIntentos.textContent = intentos;
+  if (primera.dataset.retrato === segunda.dataset.retrato) {
+    [primera, segunda].forEach(function (carta) {
+      carta.classList.remove("volteada");
+      carta.classList.add("encontrada");
+      carta.disabled = true;
+      actualizarEtiqueta(carta);
+    });
+    cartasVolteadas = [];
+    parejasEncontradas++;
+    if (parejasEncontradas === PAREJAS_EN_JUEGO) {
+      Juego.dar("crucifijo");
+      juegoMemoria.classList.add("completo");
+      mensajeMemoria.className = "mensaje acierto";
+      mensajeMemoria.textContent = "Las tres parejas coinciden. Tras un retrato oculto brilla un crucifijo, y es tuyo.";
+      mensajeMemoria.tabIndex = -1;
+      mensajeMemoria.focus();
+    } else {
+      mensajeMemoria.className = "mensaje acierto";
+      mensajeMemoria.textContent = "Pareja encontrada: " + primera.dataset.nombre + ".";
+    }
+    return;
+  }
+  mensajeMemoria.className = "mensaje fallo";
+  mensajeMemoria.textContent = "No son la misma pareja.";
+  tableroBloqueado = true;
+  setTimeout(function () {
+    [primera, segunda].forEach(function (carta) {
+      carta.classList.remove("volteada");
+      actualizarEtiqueta(carta);
+    });
+    cartasVolteadas = [];
+    tableroBloqueado = false;
+  }, PAUSA_FALLO_MS);
+}
+
+tableroMemoria.addEventListener("click", function (evento) {
+  const carta = evento.target.closest(".memoria-carta");
+  if (!carta || tableroBloqueado || carta.classList.contains("volteada") || carta.classList.contains("encontrada")) return;
+  carta.classList.add("volteada");
+  actualizarEtiqueta(carta);
+  cartasVolteadas.push(carta);
+  if (cartasVolteadas.length === 2) comprobarPareja();
+});
+</script>
+</body>
+</html>

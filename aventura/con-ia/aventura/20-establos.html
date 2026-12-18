@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Los establos - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body>
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>Los establos</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<div class="escena">
+<img class="escena-img" src="img/20-establos.webp" alt="Establo con dos caballos negros y dos caminos: uno hacia el bosque y otro hacia el pueblo">
+</div>
+<!-- Texto de la escena -->
+<p>Liberada, Elena te lleva a los establos. Dos caballos negros esperan. «Hay dos caminos: el del bosque, más corto, y el del pueblo, más seguro. Pero tienes que decidir antes de que el Conde nos encuentre.»</p>
+<!-- Caminos: tarjetas con imagen que llevan a los finales -->
+<ul class="puertas puertas--anchas">
+<li><a class="puerta" href="final-lobos.html"><img src="img/20-bosque.webp" alt="Camino oscuro que se adentra en un bosque de pinos"><span>Camino del bosque</span></a></li>
+<li><a class="puerta" href="final-elena.html"><img src="img/20-pueblo.webp" alt="Camino hacia un pueblo con luces cálidas al fondo"><span>Camino del pueblo</span></a></li>
+</ul>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+</body>
+</html>

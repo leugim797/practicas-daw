@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Áreas</title>
+    <link rel="icon" href="icono.png" type="image/x-icon">
+    <style>
+        img {
+            width: 800px;
+            height: auto;
+        }
+
+        img {
+            cursor: pointer;
+        }
+    </style>
+    <!--FUNCIONES DE CÁCULO DE ÁREAS-->
+    <script type="text/javascript">
+        function calcular_rectangulo() {
+            var rectangulo_base = parseFloat(document.getElementById("rectangulo_base").value);
+            var rectangulo_altura = parseFloat(document.getElementById("rectangulo_altura").value);
+            var rectangulo_area = rectangulo_base * rectangulo_altura;
+            document.getElementById("rectangulo_resultado").textContent = rectangulo_area;
+        }
+
+        function calcular_triangulo() {
+            var triangulo_base = parseFloat(document.getElementById("triangulo_base").value);
+            var triangulo_altura = parseFloat(document.getElementById("triangulo_altura").value);
+            var triangulo_area = (triangulo_base * triangulo_altura) / 2;
+            document.getElementById("triangulo_resultado").textContent = triangulo_area;
+        }
+
+        function calcular_rombo() {
+            var rombo_diagonal_mayor = parseFloat(document.getElementById("rombo_diagonal_mayor").value);
+            var rombo_diagonal_menor = parseFloat(document.getElementById("rombo_diagonal_menor").value);
+            var rombo_area = (rombo_diagonal_mayor * rombo_diagonal_menor) / 2;
+            document.getElementById("rombo_resultado").textContent = rombo_area;
+        }
+
+        function calcular_cuadrado() {
+            var cuadrado_lado = parseFloat(document.getElementById("cuadrado_lado").value);
+            var cuadrado_area = cuadrado_lado * cuadrado_lado;
+            document.getElementById("cuadrado_resultado").textContent = cuadrado_area;
+
+        }
+
+        function calcular_paralelogramo() {
+            var paralelogramo_base = parseFloat(document.getElementById("paralelogramo_base").value);
+            var paralelogramo_altura = parseFloat(document.getElementById("paralelogramo_altura").value);
+            var paralelogramo_area = paralelogramo_base * paralelogramo_altura;
+            document.getElementById("paralelogramo_resultado").textContent = paralelogramo_area;
+
+        }
+
+        function calcular_trapecio() {
+            var trapecio_base_mayor = parseFloat(document.getElementById("trapecio_base_mayor").value);
+            var trapecio_base_menor = parseFloat(document.getElementById("trapecio_base_menor").value);
+            var trapecio_altura = parseFloat(document.getElementById("trapecio_altura").value);
+            var trapecio_area = ((trapecio_base_mayor + trapecio_base_menor) * trapecio_altura) / 2;
+            document.getElementById("trapecio_resultado").textContent = trapecio_area;
+
+        }
+
+        function calcular_romboide() {
+            var romboide_diagonal_mayor = parseFloat(document.getElementById("romboide_diagonal_mayor").value);
+            var romboide_diagonal_menor = parseFloat(document.getElementById("romboide_diagonal_menor").value);
+            var romboide_angulo = parseFloat(document.getElementById("romboide_angulo").value);
+            var romboide_area = (0.5) * (romboide_diagonal_mayor * romboide_diagonal_menor * (Math.sin(romboide_angulo)));
+            document.getElementById("romboide_resultado").textContent = romboide_area;
+
+        }
+
+        function calcular_poligono() {
+            var poligono_perimetro = parseFloat(document.getElementById("poligono_perimetro").value);
+            var poligono_apotema = parseFloat(document.getElementById("poligono_apotema").value);
+            var poligono_area = (poligono_apotema * poligono_perimetro) / 2;
+            document.getElementById("poligono_resultado").textContent = poligono_area;
+
+        }
+
+        function calcular_circulo() {
+            var circulo_radio = parseFloat(document.getElementById("circulo_radio").value);
+            var circulo_area = Math.PI * Math.pow(circulo_radio, 2);
+            document.getElementById("circulo_resultado").textContent = circulo_area;
+
+        }
+    </script>
+
+    <!--FUNCIONES LLAMAR CONTENDERO RECOGIDAD DE DATOS-->
+
+    <script type="text/javascript">
+
+        function datos_rectangulo() {
+            document.getElementById("contenedor_datos").innerHTML = `
+            <div id="rectangulo">
+            <p><strong>Introduzca sus datos:</strong></p>
+            <div>Valor de la base <input id="rectangulo_base" type="text" value="" placeholder="dato"></div>
+            <div>Valor de la altura <input id="rectangulo_altura" type="text" value="" placeholder="dato"></div>
+            <br>
+            <input type="button" value="Calcular" onclick="calcular_rectangulo()">
+            <span>Aquí su resultado: <a id="rectangulo_resultado"></a></span>
+            </div>`;
+        }
+
+        function datos_triangulo() {
+            document.getElementById("contenedor_datos").innerHTML = `
+            <div id="triangulo">
+            <p><strong>Introduzca sus datos:</strong></p>
+            <div>Valor de la base <input id="triangulo_base" type="text" value="" placeholder="dato"></div>
+            <div>Valor de la altura <input id="triangulo_altura" type="text" value="" placeholder="dato"></div>
+            <br>
+            <input type="button" value="Calcular" onclick="calcular_triangulo()">
+            <span>Aquí su resultado: <a id="triangulo_resultado"></a></span>
+            </div>`;
+        }
+
+        function datos_rombo() {
+            document.getElementById("contenedor_datos").innerHTML = `
+            <div id="rombo">
+            <p><strong>Introduzca sus datos:</strong></p>
+            <div>Valor de diagonal mayor <input id="rombo_diagonal_mayor" type="text" value="" placeholder="dato">
+            </div>
+            <div>Valor de diagonal menor <input id="rombo_diagonal_menor" type="text" value="" placeholder="dato">
+            </div>
+            <br>
+            <input type="button" value="Calcular" onclick="calcular_rombo()">
+            <span>Aquí su resultado: <a id="rombo_resultado"></a></span>
+            </div>`;
+        }
+        function datos_cuadrado() {
+            document.getElementById("contenedor_datos").innerHTML = `
+            <div id="cuadrado">
+            <p><strong>Introduzca sus datos:</strong></p>
+            <div>Valor del lado <input id="cuadrado_lado" type="text" value="" placeholder="dato"></div>
+            <br>
+            <input type="button" value="Calcular" onclick="calcular_cuadrado()">
+            <span>Aquí su resultado: <a id="cuadrado_resultado"></a></span>
+            </div>`;
+        }
+        function datos_paralelogramo() {
+            document.getElementById("contenedor_datos").innerHTML = `
+            <div id="paralelogramo">
+            <p><strong>Introduzca sus datos:</strong></p>
+            <div>Valor de la base <input id="paralelogramo_base" type="text" value="" placeholder="dato"></div>
+            <div>Valor de la altura <input id="paralelogramo_altura" type="text" value="" placeholder="dato">
+            </div>
+            <br>
+            <input type="button" value="Calcular" onclick="calcular_paralelogramo()">
+            <span>Aquí su resultado: <a id="paralelogramo_resultado"></a></span>
+            </div>`;
+        }
+        function datos_trapecio() {
+            document.getElementById("contenedor_datos").innerHTML = `
+            <div id="trapecio">
+            <p><strong>Introduzca sus datos:</strong></p>
+            <div>Valor de la base mayor <input id="trapecio_base_mayor" type="text" value="" placeholder="dato">
+            </div>
+            <div>Valor de la base menor <input id="trapecio_base_menor" type="text" value="" placeholder="dato">
+            </div>
+            <div>Valor de la altura <input id="trapecio_altura" type="text" value="" placeholder="dato">
+            </div>
+            <br>
+            <input type="button" value="Calcular" onclick="calcular_trapecio()">
+            <span>Aquí su resultado: <a id="trapecio_resultado"></a></span>
+            </div>`;
+        }
+        function datos_romboide() {
+            document.getElementById("contenedor_datos").innerHTML = `
+            <div id="romboide">
+            <p><strong>Introduzca sus datos:</strong></p>
+            <div>Valor de la diagonal mayor <input id="romboide_diagonal_mayor" type="text" value="" placeholder="dato">
+            </div>
+            <div>Valor de la diagonal menor <input id="romboide_diagonal_menor" type="text" value="" placeholder="dato">
+            </div>
+            <div>Valor del ángulo <input id="romboide_angulo" type="text" value="" placeholder="dato"></div>
+            <br>
+            <input type="button" value="Calcular" onclick="calcular_romboide()">
+            <span>Aquí su resultado: <a id="romboide_resultado"></a></span>
+            </div>`;
+        }
+        function datos_poligono_regular() {
+            document.getElementById("contenedor_datos").innerHTML = `
+            <div id="poligono_regular">
+            <p><strong>Introduzca sus datos:</strong></p>
+            <div>Valor del perimetro <input id="poligono_perimetro" type="text" value="" placeholder="dato">
+            </div>
+            <div>Valor de la apotema <input id="poligono_apotema" type="text" value="" placeholder="dato"></div>
+            <br>
+            <input type="button" value="Calcular" onclick="calcular_poligono()">
+            <span>Aquí su resultado: <a id="poligono_resultado"></a></span>
+            </div>`;
+        }
+        function datos_circulo() {
+            document.getElementById("contenedor_datos").innerHTML = `
+            <div id="circulo">
+            <p><strong>Introduzca sus datos:</strong></p>
+            <div>Valor del radio <input id="circulo_radio" type="text" value="" placeholder="dato"></div>
+            <br>
+            <input type="button" value="Calcular" onclick="calcular_circulo()">
+            <span>Aquí su resultado: <a id="circulo_resultado"></a></span>
+            </div>`;
+        }
+    </script>
+</head>
+
+<body>
+    <h1 id="ind">Elija la Figura cuya área quiera calcular</h1>
+
+    <div>
+        <img id="figuras" src="figuras_planas_cotas.svg" alt="Figuras áreas" usemap="#mapa_areas">
+
+        <map name="mapa_areas">
+            <area title="Rectángulo" alt="Rectángulo" shape="rect" coords="50,140,200,240" href="javascript:void(0)"
+                onclick="datos_rectangulo()">
+
+            <area title="Triángulo" alt="Triángulo" shape="poly" coords="375,135,455,245,295,245"
+                href="javascript:void(0)" onclick="datos_triangulo()">
+
+            <area title="Rombo" alt="Rombo" shape="poly" coords="625,115,695,190,625,265,555,190"
+                href="javascript:void(0)" onclick="datos_rombo()">
+
+            <area title="Cuadrado" alt="Cuadrado" shape="rect" coords="820,135,930,245" href="javascript:void(0)"
+                onclick="datos_cuadrado()">
+
+            <area title="Paralelogramo" alt="Paralelogramo" shape="poly" coords="1050,235,1180,235,1200,145,1070,145"
+                href="javascript:void(0)" onclick="datos_paralelogramo()">
+
+            <area title="Trapecio" alt="Trapecio" shape="poly" coords="76,605,236,605,201,505,111,505"
+                href="javascript:void(0)" onclick="datos_trapecio()">
+
+            <area title="Romboide" alt="Romboide" shape="poly" coords="468,485,528,540,468,630,408,540"
+                href="javascript:void(0)" onclick="datos_romboide()">
+
+            <area title="Polígono regular" alt="Polígono regular" shape="poly"
+                coords="846,555,814,499,749,499,716,555,749,611,814,611" href="javascript:void(0)"
+                onclick="datos_poligono_regular()">
+
+            <area title="Círculo" alt="Círculo" shape="circle" coords="1094,555,65" href="javascript:void(0)"
+                onclick="datos_circulo()">
+        </map>
+
+
+        <script
+            src="https://cdnjs.cloudflare.com/ajax/libs/image-map-resizer/1.0.10/js/imageMapResizer.min.js"></script>
+        <script>imageMapResize();</script>
+    </div>
+    <input type="button" value="Borrar" onclick="document.getElementById('contenedor_datos').innerHTML = ''">
+
+    <div id="contenedor_datos"></div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El sótano - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body data-sonido="goteo">
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>El sótano</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<!-- Dos columnas: texto y opciones a la izquierda, imagen fija a la derecha -->
+<div class="dos-columnas">
+<div class="escena">
+<img class="escena-img" src="img/07-sotano.webp" alt="Escalera de piedra en espiral que desciende en la oscuridad, con una vela apagada y una caja de cerillas en el primer escalón">
+</div>
+<div class="columna-texto">
+<!-- Texto de la escena -->
+<p>La puerta cruje y un frío húmedo te sube por las piernas. Una escalera de piedra desciende en espiral. En el primer escalón hay una vela apagada y una caja de cerillas. Abajo se oyen gotas de agua y algo que se arrastra.</p>
+<!-- Decisión: la vela lleva a la bodega, a oscuras al final del foso -->
+<form id="formularioAcertijo" novalidate>
+<fieldset aria-describedby="mensajeError"><legend>¿Cómo bajas?</legend>
+<label><input type="radio" name="opcion" value="vela"> Encender la vela y bajar</label>
+<label><input type="radio" name="opcion" value="oscuras"> Bajar a oscuras</label>
+</fieldset>
+<p class="mensaje fallo" id="mensajeError" role="alert"></p>
+<button class="btn" type="submit">Decidir</button>
+</form>
+</div>
+</div>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// Exige elegir una opción; la vela lleva a la bodega y bajar a oscuras al final del foso
+const formularioAcertijo = document.getElementById("formularioAcertijo");
+const mensajeError = document.getElementById("mensajeError");
+formularioAcertijo.addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  const opcionElegida = document.querySelector('input[name="opcion"]:checked');
+  if (!opcionElegida) {
+    mensajeError.textContent = "Elige una opción antes de decidir.";
+    return;
+  }
+  Juego.irA(opcionElegida.value === "vela" ? "13-bodega.html" : "final-foso.html");
+});
+</script>
+</body>
+</html>

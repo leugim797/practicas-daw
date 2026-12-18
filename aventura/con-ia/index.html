@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="aventura/comun/estilos.css">
+</head>
+<body>
+<main>
+<!-- Portada: título, imagen, presentación y botón de inicio -->
+<h1>La Mansión del Conde Vladislav</h1>
+<div class="escena">
+<img class="escena-img" src="aventura/img/00-portada.webp" alt="Mansión gótica bajo una noche de tormenta con una sola ventana iluminada">
+</div>
+<p>Una noche de tormenta, un carruaje roto y una mansión donde brilla una sola luz. Nadie en el pueblo se atreve a nombrar al Conde Vladislav, y tú estás a punto de llamar a su puerta. Cada decisión cuenta: hay nueve finales y solo algunos te dejan con vida.</p>
+<p class="nota" id="contador-finales"></p>
+<p><a class="btn" href="aventura/01-camino.html">Empezar la aventura</a></p>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="aventura/comun/juego.js"></script>
+<script>
+// Muestra cuántos finales ha visto el jugador (URL + localStorage)
+document.getElementById("contador-finales").textContent = "Finales descubiertos " + Juego.finalesDescubiertos().length + "/9";
+</script>
+</body>
+</html>

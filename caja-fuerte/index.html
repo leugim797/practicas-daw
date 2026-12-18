@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abre la caja fuerte - Ruedas giratorias</title>
+
+    <style>
+        body {
+            background-color: black;
+            color: lime;
+            font-family: monospace;
+        }
+
+        h1, h2 {
+            color: yellow;
+        }
+
+        /* La caja fuerte es una imagen de fondo y los controles van encima */
+        #caja {
+            width: 520px;
+            height: 440px;
+            background-image: url('img/caja_fuerte.svg');
+            text-align: center;
+        }
+
+        #tablaNumeros {
+            margin: auto;
+            padding-top: 15px;
+        }
+
+        /* Cuando JavaScript cambia el giro, la rueda gira poco a poco en medio segundo */
+        .rueda {
+            transition: transform 0.5s;
+        }
+
+        #historial table {
+            border-color: lime;
+        }
+    </style>
+
+    <script type="text/javascript">
+        // ===== VARIABLES GLOBALES =====
+        var secreto1;               // combinación secreta (tres variables independientes)
+        var secreto2;
+        var secreto3;
+        var valor1 = 0;             // número que marca el jugador en cada posición
+        var valor2 = 0;
+        var valor3 = 0;
+        var giro1 = 0;              // grados que lleva girada cada rueda
+        var giro2 = 0;
+        var giro3 = 0;
+        var intentos = 0;           // intentos válidos realizados
+        var maxIntentos = 5;
+        var combinacionesProbadas = [];   // vector con las combinaciones ya usadas, ej. "305"
+        var filasHistorial = '';    // HTML de las filas del historial
+
+        // Al cargar la página se genera la primera combinación
+        func_generarCombinacion();
+
+        // ===== GENERAR COMBINACIÓN SECRETA (números entre 0 y 9) =====
+        function func_generarCombinacion() {
+            secreto1 = Math.floor(Math.random() * 10);
+            secreto2 = Math.floor(Math.random() * 10);
+            secreto3 = Math.floor(Math.random() * 10);
+        }
+
+        // ===== FLECHAS: SUBIR Y BAJAR UN NÚMERO =====
+        // Si se pasa de 9 vuelve a 0 y si baja de 0 vuelve a 9
+        function func_subir(posicion) {
+            switch (posicion) {
+                case 1:
+                    valor1++;
+                    if (valor1 > 9) {
+                        valor1 = 0;
+                    }
+                    giro1 = giro1 - 36;
+                    func_girarRueda(1, giro1);
+                    break;
+                case 2:
+                    valor2++;
+                    if (valor2 > 9) {
+                        valor2 = 0;
+                    }
+                    giro2 = giro2 - 36;
+                    func_girarRueda(2, giro2);
+                    break;
+                case 3:
+                    valor3++;
+                    if (valor3 > 9) {
+                        valor3 = 0;
+                    }
+                    giro3 = giro3 - 36;
+                    func_girarRueda(3, giro3);
+                    break;
+            }
+        }
+
+        function func_bajar(posicion) {
+            switch (posicion) {
+                case 1:
+                    valor1--;
+                    if (valor1 < 0) {
+                        valor1 = 9;
+                    }
+                    giro1 = giro1 + 36;
+                    func_girarRueda(1, giro1);
+                    break;
+                case 2:
+                    valor2--;
+                    if (valor2 < 0) {
+                        valor2 = 9;
+                    }
+                    giro2 = giro2 + 36;
+                    func_girarRueda(2, giro2);
+                    break;
+                case 3:
+                    valor3--;
+                    if (valor3 < 0) {
+                        valor3 = 9;
+                    }
+                    giro3 = giro3 + 36;
+                    func_girarRueda(3, giro3);
+                    break;
+            }
+        }
+
+        // ===== GIRAR UNA RUEDA =====
+        // La rueda tiene 10 números, así que cada número ocupa 360 / 10 = 36 grados.
+        // Restar 36 grados sube un número y sumar 36 baja uno.
+        // El giro no vuelve a 0 al pasar de 9 a 0: así la rueda sigue
+        // girando en el mismo sentido en vez de dar la vuelta entera hacia atrás.
+        function func_girarRueda(posicion, giro) {
+            document.getElementById('rueda' + posicion).style.transform = 'rotate(' + giro + 'deg)';
+        }
+
+        // ===== COMPROBAR UN NÚMERO =====
+        // Devuelve la pista en texto y cambia las flechas de esa posición
+        function func_comprobarNumero(posicion, valor, secreto, nombre) {
+            var flechaArriba = document.getElementById('arriba' + posicion);
+            var flechaAbajo = document.getElementById('abajo' + posicion);
+            var pista;
+
+            if (valor > secreto) {
+                pista = 'El ' + nombre + ' número es mayor';
+                flechaArriba.src = 'img/flecha_arriba.svg';
+                flechaAbajo.src = 'img/flecha_abajo_on.svg';      // hay que bajar
+            } else if (valor < secreto) {
+                pista = 'El ' + nombre + ' número es menor';
+                flechaArriba.src = 'img/flecha_arriba_on.svg';    // hay que subir
+                flechaAbajo.src = 'img/flecha_abajo.svg';
+            } else {
+                pista = 'El ' + nombre + ' número es correcto';
+                flechaArriba.style.visibility = 'hidden';
+                flechaAbajo.style.visibility = 'hidden';
+            }
+            return pista;
+        }
+
+        // ===== PROBAR COMBINACIÓN =====
+        function func_probar() {
+            //entrada de datos
+            var combinacion = '' + valor1 + valor2 + valor3;
+            var pista1;
+            var pista2;
+            var pista3;
+            var valoracion;
+
+            //procesamiento
+            // Combinación repetida: no cuenta como intento ni va al historial
+            if (combinacionesProbadas.includes(combinacion)) {
+                document.getElementById('mensajes').innerHTML = 'Ya has probado esta combinación';
+                return;
+            }
+
+            intentos++;
+            combinacionesProbadas.push(combinacion);
+
+            pista1 = func_comprobarNumero(1, valor1, secreto1, 'primer');
+            pista2 = func_comprobarNumero(2, valor2, secreto2, 'segundo');
+            pista3 = func_comprobarNumero(3, valor3, secreto3, 'tercer');
+
+            filasHistorial += '<tr>'
+                + '<td>' + intentos + '</td>'
+                + '<td>' + valor1 + ' - ' + valor2 + ' - ' + valor3 + '</td>'
+                + '<td>' + pista1 + '<br>' + pista2 + '<br>' + pista3 + '</td>'
+                + '</tr>';
+
+            //salida
+            document.getElementById('mensajes').innerHTML = pista1 + '<br>' + pista2 + '<br>' + pista3;
+            document.getElementById('historial').innerHTML = '<h2>Historial de intentos</h2>'
+                + '<table border="1" cellpadding="5">'
+                + '<tr><th>Intento</th><th>Combinación</th><th>Resultado</th></tr>'
+                + filasHistorial
+                + '</table>';
+
+            // ¿Se ha acertado la combinación completa?
+            if (valor1 == secreto1 && valor2 == secreto2 && valor3 == secreto3) {
+                valoracion = func_valoracion();
+                document.getElementById('estado').innerHTML = '¡CAJA ABIERTA! Has acertado la combinación en '
+                    + intentos + ' intento(s).<br>' + valoracion;
+                document.getElementById('imagenFinal').style.display = 'block';
+                func_terminarPartida();
+            } else if (intentos == maxIntentos) {
+                valoracion = func_valoracion();
+                document.getElementById('estado').innerHTML = 'CAJA BLOQUEADA. Has gastado los '
+                    + maxIntentos + ' intentos.<br>' + valoracion;
+                func_terminarPartida();
+            } else {
+                document.getElementById('intento').innerHTML = 'Intento ' + (intentos + 1) + ' de ' + maxIntentos;
+            }
+        }
+
+        // ===== VALORACIÓN FINAL SEGÚN LOS INTENTOS =====
+        function func_valoracion() {
+            var texto;
+
+            if (intentos == 1) {
+                texto = 'Habilidad excelente';
+            } else if (intentos <= 3) {
+                texto = 'Buena intuición';
+            } else {
+                texto = 'Has necesitado esforzarte';
+            }
+            return texto;
+        }
+
+        // ===== FIN DE PARTIDA =====
+        function func_terminarPartida() {
+            for (var i = 1; i <= 3; i++) {
+                document.getElementById('arriba' + i).style.visibility = 'hidden';
+                document.getElementById('abajo' + i).style.visibility = 'hidden';
+            }
+            document.getElementById('botonProbar').disabled = true;
+            document.getElementById('botonReiniciar').style.display = 'inline';
+            document.getElementById('intento').innerHTML = 'Intentos usados: ' + intentos + ' de ' + maxIntentos;
+        }
+
+        // ===== REINICIAR JUEGO (sin recargar la página) =====
+        function func_reiniciar() {
+            func_generarCombinacion();
+            intentos = 0;
+            valor1 = 0;
+            valor2 = 0;
+            valor3 = 0;
+            giro1 = 0;
+            giro2 = 0;
+            giro3 = 0;
+            combinacionesProbadas = [];
+            filasHistorial = '';
+
+            // Todo vuelve a como estaba al principio
+            for (var i = 1; i <= 3; i++) {
+                func_girarRueda(i, 0);
+                document.getElementById('arriba' + i).src = 'img/flecha_arriba.svg';
+                document.getElementById('abajo' + i).src = 'img/flecha_abajo.svg';
+                document.getElementById('arriba' + i).style.visibility = 'visible';
+                document.getElementById('abajo' + i).style.visibility = 'visible';
+            }
+            document.getElementById('botonProbar').disabled = false;
+            document.getElementById('botonReiniciar').style.display = 'none';
+            document.getElementById('imagenFinal').style.display = 'none';
+            document.getElementById('mensajes').innerHTML = '';
+            document.getElementById('historial').innerHTML = '';
+            document.getElementById('combinacion').innerHTML = '';
+            document.getElementById('intento').innerHTML = 'Intento 1 de ' + maxIntentos;
+            document.getElementById('estado').innerHTML = 'Partida en curso. Mueve las flechas y prueba una combinación.';
+        }
+
+        // ===== ZONA DE COMPROBACIÓN: VER LA COMBINACIÓN SECRETA =====
+        function func_verCombinacion() {
+            document.getElementById('combinacion').innerHTML = 'Combinación actual: '
+                + secreto1 + ' - ' + secreto2 + ' - ' + secreto3;
+        }
+    </script>
+</head>
+
+<body>
+    <h1>Abre la caja fuerte - Ruedas giratorias</h1>
+
+    <!-- ZONA 1: INTRODUCCIÓN DE LA COMBINACIÓN (dentro de la caja fuerte) -->
+    <div id="caja">
+        <table id="tablaNumeros" cellpadding="5">
+            <tr>
+                <td><img id="arriba1" src="img/flecha_arriba.svg" onclick="func_subir(1)"></td>
+                <td><img id="arriba2" src="img/flecha_arriba.svg" onclick="func_subir(2)"></td>
+                <td><img id="arriba3" src="img/flecha_arriba.svg" onclick="func_subir(3)"></td>
+            </tr>
+            <tr>
+                <td><img src="img/marcador.svg"></td>
+                <td><img src="img/marcador.svg"></td>
+                <td><img src="img/marcador.svg"></td>
+            </tr>
+            <tr>
+                <td><img id="rueda1" class="rueda" src="img/rueda.svg"></td>
+                <td><img id="rueda2" class="rueda" src="img/rueda.svg"></td>
+                <td><img id="rueda3" class="rueda" src="img/rueda.svg"></td>
+            </tr>
+            <tr>
+                <td><img id="abajo1" src="img/flecha_abajo.svg" onclick="func_bajar(1)"></td>
+                <td><img id="abajo2" src="img/flecha_abajo.svg" onclick="func_bajar(2)"></td>
+                <td><img id="abajo3" src="img/flecha_abajo.svg" onclick="func_bajar(3)"></td>
+            </tr>
+        </table>
+        <input id="botonProbar" type="button" value="Probar combinación" onclick="func_probar()">
+        <input id="botonReiniciar" type="button" value="Reiniciar juego" onclick="func_reiniciar()" style="display: none;">
+    </div>
+
+    <p id="mensajes"></p>
+
+    <!-- ZONA 2: INFORMACIÓN DEL JUEGO -->
+    <h2 id="intento">Intento 1 de 5</h2>
+    <p id="estado">Partida en curso. Mueve las flechas y prueba una combinación.</p>
+    <img id="imagenFinal" src="img/felicitacion.svg" style="display: none;">
+
+    <div id="historial"></div>
+
+    <!-- ZONA 3: COMPROBACIÓN DEL FUNCIONAMIENTO -->
+    <hr>
+    <input type="button" value="Mostrar combinación" onclick="func_verCombinacion()">
+    <p id="combinacion"></p>
+
+</body>
+
+</html>

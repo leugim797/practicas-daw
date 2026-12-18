@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 96 400 224" shape-rendering="crispEdges" role="img">
+<title>Puerta de la cruz</title>
+<desc>Puerta de piedra con una cruz dorada brillando sobre la oscuridad.</desc>
+<defs>
+<path id="m1" d="M0 0h1v1H0"/><path id="m2" d="M0 0h1v1H0M1 1h1v1H1"/><path id="m3" d="M0 0h2v1H0M0 1h1v1H0"/>
+<path id="c40" d="M12 0h16v4h8v4h4v24h-4v4h-8v4H12v-4H4v-4H0V8h4V4h8z"/>
+<path id="c24" d="M7 0h10v3h5v3h2v12h-2v3h-5v3H7v-3H2v-3H0V6h2V3h5z"/>
+<pattern id="a1" width="2" height="2" patternUnits="userSpaceOnUse"><use href="#m1" fill="#2a1f3d"/></pattern>
+<pattern id="a2" width="2" height="2" patternUnits="userSpaceOnUse"><use href="#m2" fill="#2a1f3d"/></pattern>
+<pattern id="a3" width="2" height="2" patternUnits="userSpaceOnUse"><use href="#m3" fill="#2a1f3d"/></pattern>
+<pattern id="d1" width="2" height="2" patternUnits="userSpaceOnUse"><use href="#m1" fill="#07050b"/></pattern>
+<pattern id="d2" width="2" height="2" patternUnits="userSpaceOnUse"><use href="#m2" fill="#07050b"/></pattern>
+<pattern id="d3" width="2" height="2" patternUnits="userSpaceOnUse"><use href="#m3" fill="#07050b"/></pattern>
+<pattern id="n1" width="2" height="2" patternUnits="userSpaceOnUse"><use href="#m1" fill="#9a9fb5"/></pattern>
+<pattern id="n2" width="2" height="2" patternUnits="userSpaceOnUse"><use href="#m2" fill="#9a9fb5"/></pattern>
+<pattern id="n3" width="2" height="2" patternUnits="userSpaceOnUse"><use href="#m3" fill="#9a9fb5"/></pattern>
+<pattern id="o1" width="2" height="2" patternUnits="userSpaceOnUse"><use href="#m1" fill="#c9a45c"/></pattern>
+<pattern id="o2" width="2" height="2" patternUnits="userSpaceOnUse"><use href="#m2" fill="#c9a45c"/></pattern>
+<pattern id="o3" width="2" height="2" patternUnits="userSpaceOnUse"><use href="#m3" fill="#c9a45c"/></pattern>
+<pattern id="vj" width="10" height="20" patternUnits="userSpaceOnUse"><path d="M5 0h1v2H5zM4 2h3v2H4zM4 4h3v16H4zM0 9h10v1H0zM0 16h10v1H0z" fill="#07050b"/></pattern>
+<pattern id="muro" width="16" height="8" patternUnits="userSpaceOnUse"><rect width="16" height="8" fill="#1a1424"/>
+<path d="M0 3h16v1H0M0 7h16v1H0M8 0h1v3H8M0 4h1v3H0" fill="#120e1a"/></pattern>
+<pattern id="losa" width="16" height="8" patternUnits="userSpaceOnUse"><rect width="16" height="8" fill="#1a1424"/>
+<path d="M0 7h16v1H0M8 0h1v7H8" fill="#07050b"/></pattern>
+<g id="cielo"><rect width="400" height="150" fill="#0e0b14"/><rect y="70" width="400" height="8" fill="url(#a1)"/>
+<rect y="78" width="400" height="8" fill="url(#a2)"/><rect y="86" width="400" height="8" fill="url(#a3)"/>
+<rect y="94" width="400" height="56" fill="#2a1f3d"/></g>
+<g id="estrellas"><path d="M20 12h1v1h-1zM58 30h1v1h-1zM96 8h1v1h-1zM150 22h1v1h-1zM188 10h1v1h-1zM210 26h1v1h-1z
+M300 20h1v1h-1zM360 44h1v1h-1z" fill="#cfd8e6"/><path d="M40 50h1v1h-1zM126 40h1v1h-1zM332 8h1v1h-1zM384 28h1v1h-1z" fill="#9a9fb5"/></g>
+<g id="luna"><use href="#c40" fill="url(#a2)"/>
+<path d="M16 12h8v2h2v2h2v8h-2v2h-2v2h-8v-2h-2v-2h-2v-8h2v-2h2z" fill="#cfd8e6"/>
+<path d="M16 16h4v2h-4zM22 22h4v2h-4zM18 24h2v2h-2z" fill="#9a9fb5"/></g>
+<g id="niebla"><rect width="400" height="4" fill="url(#n1)"/><rect y="4" width="400" height="2" fill="url(#n2)"/>
+<rect y="6" width="400" height="4" fill="url(#n1)"/></g>
+<g id="suelo"><rect width="400" height="75" fill="#120e1a"/><rect y="8" width="400" height="8" fill="url(#d1)"/>
+<rect width="400" height="2" fill="url(#d2)"/></g>
+<g id="primer"><rect y="4" width="400" height="20" fill="#07050b"/><rect width="400" height="4" fill="url(#d3)"/></g>
+<g id="casa"><path d="M0 70V36h4v-8h4v-8h2v-12h4v12h2v8h4v8h4v8h32v-8h8v-8h8v-8h16v8h8v8h8v8h32V36h4v-8h4v-8h2v-12
+h4v12h2v8h4v8h4V70z" fill="#120e1a"/>
+<path d="M10 44h2v4h-2zM148 44h2v4h-2zM76 30h2v4h-2zM82 30h2v4h-2zM40 52h2v4h-2zM60 52h2v4h-2zM100 52h2v4h-2z
+M120 52h2v4h-2z" fill="#c9a45c"/></g>
+<path id="arbol" d="M22 10h6v40h-6zM10 30h12v4H10zM6 20h4v14H6zM28 22h14v4H28zM40 12h4v14h-4zM16 0h6v12h-6z
+M28 2h4v10h-4zM2 16h4v6H2zM44 8h4v6h-4z" fill="#07050b"/>
+<g id="tumba"><path d="M4 0h8v2h2v2h2v22H0V4h2V2h2z" fill="#3a2f4d"/><path d="M4 0h8v1H4zM2 2h2v1H2z" fill="#9a9fb5"/>
+<path d="M7 8h2v8H7zM5 10h6v2H5z" fill="#1a1424"/></g>
+<g id="cruz"><path d="M3 0h2v12H3zM0 3h8v2H0z" fill="#3a2f4d"/><path d="M3 0h2v1H3zM0 3h8v1H0z" fill="#9a9fb5"/></g>
+<g id="lapida"><path d="M26 0h8v4h4v4h4v4h4v4h4v71H10V16h4v-4h4V8h4V4h4z" fill="#3a2f4d"/>
+<rect x="10" y="16" width="6" height="71" fill="url(#a2)"/>
+<path d="M32 0h2v4h-2zM32 4h6v2h-6zM36 6h2v2h-2zM36 8h6v2h-6zM40 10h2v2h-2zM40 12h6v2h-6zM44 14h2v2h-2zM44 16h6v2h-6zM48 18h2v69h-2z" fill="#9a9fb5"/>
+<path d="M26 20h8v2h4v2h4v52H18V24h4v-2h4z" fill="#1a1424"/><path d="M29 28h2v20h-2zM25 33h10v2H25z" fill="#9a9fb5"/>
+<path d="M22 54h16v2H22zM24 60h12v2H24zM26 66h8v2h-8z" fill="#3a2f4d"/>
+<path d="M4 87h52v8H4z" fill="#2a1f3d"/><path d="M4 87h52v2H4z" fill="#9a9fb5"/></g>
+<g id="puerta"><path d="M6 0h12v2h4v2h2v36H0V4h2V2h4z" fill="#3a2f4d"/><path d="M6 4h12v2h2v2h2v32H2V8h2V6h2z" fill="#1a1424"/>
+<path d="M8 6h1v34H8zM15 6h1v34h-1z" fill="#120e1a"/><path d="M17 24h2v3h-2z" fill="#c9a45c"/></g>
+<g id="puerta-abierta"><path d="M6 0h12v2h4v2h2v36H0V4h2V2h4z" fill="#3a2f4d"/>
+<path d="M6 4h12v2h2v2h2v32H2V8h2V6h2z" fill="#07050b"/><path d="M8 10h8v30H8z" fill="url(#o2)"/>
+<path d="M2 8h4v32H2z" fill="#3a2f4d"/></g>
+<path id="vt" d="M3 0h6v2h2v2h1v16H0V4h1V2h2z"/><path id="vb" d="M5 0h2v20H5zM0 10h12v2H0z"/>
+<g id="ventana"><use href="#vt" fill="#2a1f3d"/><use href="#vb" fill="#07050b"/></g>
+<g id="ventana-luz"><use href="#vt" fill="#c9a45c"/><use href="#vb" fill="#07050b"/></g>
+<g id="vela"><path d="M2 6h3v8H2z" fill="#e8dfcc"/><path d="M1 14h5v1H1z" fill="#3a2f4d"/>
+<path d="M3 1h1v2h1v2H2V3h1z" fill="#c9a45c"/><path d="M3 4h1v1H3z" fill="#e8dfcc"/></g>
+<g id="brillo"><use href="#c40" fill="url(#o1)"/><use href="#c24" x="8" y="8" fill="url(#o2)"/></g>
+<g id="estanteria"><path d="M0 0h40v50H0z" fill="#3a2f4d"/><path d="M2 2h36v46H2z" fill="#120e1a"/>
+<path d="M2 16h36v2H2zM2 32h36v2H2z" fill="#3a2f4d"/>
+<path d="M4 6h3v10H4zM18 8h3v8h-3zM10 22h4v10h-4zM28 22h3v10h-3zM6 38h4v10H6zM24 40h3v8h-3z" fill="#8c1c2b"/>
+<path d="M8 8h3v8H8zM22 6h4v10h-4zM15 24h3v8h-3zM32 24h3v8h-3zM12 38h3v10h-3zM30 38h4v10h-4z" fill="#c9a45c"/>
+<path d="M12 6h3v10h-3zM27 8h3v8h-3zM20 22h4v10h-4zM16 40h4v8h-4z" fill="#9a9fb5"/></g>
+<g id="mesa"><path d="M6 4h4v26H6zM54 4h4v26h-4z" fill="#2a1f3d"/><path d="M10 4h44v3H10z" fill="#2a1f3d"/><path d="M0 0h64v4H0z" fill="#3a2f4d"/>
+<path d="M0 0h64v1H0z" fill="#9a9fb5"/></g>
+<g id="trampilla"><path d="M4 0h32v2h4v16h-4v2H4v-2H0V2h4z" fill="#3a2f4d"/>
+<path d="M10 2h1v16h-1zM30 2h1v16h-1z" fill="#120e1a"/><path d="M3 2h2v3H3zM35 2h2v3h-2z" fill="#07050b"/><path d="M18 9h3v3h-3z" fill="#3a2f4d"/><path d="M19 10h1v1h-1z" fill="#120e1a"/></g>
+<path id="esc" d="M0 155V141h10v-14h10v-14h10v-14h10v-14h10v-14h10v-14h10v-14h10v-14h10v-14h10V155z"/>
+<g id="escalera"><use href="#esc" fill="#3a2f4d"/><use href="#esc" fill="url(#d1)"/>
+<path d="M0 141h10v1H0zM10 127h10v1H10zM20 113h10v1H20zM30 99h10v1H30zM40 85h10v1H40zM50 71h10v1H50zM60 57h10v1H60z
+M70 43h10v1H70zM80 29h10v1H80zM90 15h10v1H90z" fill="#9a9fb5"/></g>
+<path id="rayo" d="M12 0h4v10h-4zM8 10h8v2H8zM8 12h4v10H8zM4 22h8v2H4zM4 24h4v8H4z" fill="#cfd8e6"/>
+<path id="pd" d="M-3 -38h6v8h-6zM-5 -30h10v14h-10zM-7 -29h2v12h-2zM5 -29h2v12h-2zM-7 -16h14v4h-14zM-8 -12h16v6h-16zM-9 -6h18v6h-18z"/>
+<path id="pc" d="M-3 -46h6v8h-6zM-5 -38h10v4h-10zM-8 -34h16v8h-8zM-10 -26h20v8h-20zM-12 -18h24v10h-24zM-14 -8h28v8h-28z"/>
+<path id="cb" d="M0 -32h38v14H0zM1 -18h4v18H1zM11 -18h4v18h-4zM24 -18h4v18h-4zM33 -18h4v18h-4zM32 -44h7v12h-7zM34 -50h17v6H34zM49 -44h4v6h-4zM41 -54h3v4h-3zM-4 -32h4v18h-4z"/>
+<path id="cm" d="M-38 -32h38v14h-38zM-5 -18h4v18h-4zM-15 -18h4v18h-4zM-28 -18h4v18h-4zM-37 -18h4v18h-4zM-39 -44h7v12h-7zM-51 -50h17v6h-17zM-53 -44h4v6h-4zM-44 -54h3v4h-3zM0 -32h4v18h-4z"/>
+</defs>
+<g transform="scale(2)">
+<rect x="0" y="0" width="400" height="150" fill="url(#muro)"/><rect x="0" y="150" width="400" height="75" fill="url(#losa)"/><rect x="0" y="146" width="400" height="4" fill="#3a2f4d"/><rect x="0" y="146" width="400" height="1" fill="#9a9fb5"/><path d="M106 74h24v4h6v72H100V78h6z" fill="#3a2f4d"/><path d="M108 78h20v4h4v68H104V82h4z" fill="#1a1424"/><use href="#brillo" x="98" y="84"/><rect x="116" y="92" width="4" height="24" fill="#c9a45c"/><rect x="110" y="98" width="16" height="4" fill="#c9a45c"/><rect x="116" y="92" width="4" height="2" fill="#e8dfcc"/><rect x="110" y="98" width="16" height="1" fill="#e8dfcc"/>
+</g>
+</svg>

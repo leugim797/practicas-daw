@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">
+<defs><radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2b2f6b"/><stop offset="1" stop-color="#0b0d2a"/></radialGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="200" height="240" rx="14" fill="url(#bg)"/>
+<circle cx="36" cy="189" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="10" cy="115" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="152" cy="25" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="62" cy="143" r="1.2" fill="#fff" opacity="0.6"/>
+<circle cx="188" cy="69" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="50" cy="203" r="0.5" fill="#fff" opacity="0.6"/>
+<circle cx="192" cy="145" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="30" cy="119" r="0.7" fill="#fff" opacity="0.6"/>
+<circle cx="124" cy="45" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="26" cy="195" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="88" cy="137" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="86" cy="127" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="124" cy="5" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="146" cy="75" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="48" cy="49" r="1.2" fill="#fff" opacity="0.6"/>
+<circle cx="134" cy="71" r="0.5" fill="#fff" opacity="0.6"/>
+<circle cx="44" cy="173" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="162" cy="131" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="176" cy="169" r="1.2" fill="#fff" opacity="0.6"/>
+<circle cx="54" cy="31" r="0.7" fill="#fff" opacity="0.6"/>
+<circle cx="52" cy="213" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="130" cy="11" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="88" cy="177" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="30" cy="71" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="196" cy="77" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="146" cy="131" r="0.5" fill="#fff" opacity="0.6"/>
+<circle cx="120" cy="25" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="182" cy="79" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="172" cy="117" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="42" cy="123" r="1.2" fill="#fff" opacity="0.6"/>
+<circle cx="120" cy="17" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="134" cy="119" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="76" cy="125" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="58" cy="115" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="144" cy="9" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="94" cy="31" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="12" cy="21" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="26" cy="219" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="152" cy="145" r="0.5" fill="#fff" opacity="0.6"/>
+<circle cx="142" cy="87" r="0.5" fill="#fff" opacity="0.6"/>
+<circle cx="84" cy="173" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="34" cy="211" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="168" cy="9" r="1.2" fill="#fff" opacity="0.6"/>
+<circle cx="102" cy="223" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="92" cy="21" r="0.7" fill="#fff" opacity="0.6"/>
+<rect x="4" y="4" width="192" height="232" rx="11" fill="none" stroke="#ff8a5c" stroke-width="1.5" opacity="0.8"/>
+<polyline points="60,150 80,110 115,100 140,125 120,160 60,150" fill="none" stroke="#ff8a5c" stroke-width="1.6" opacity="0.8" filter="url(#glow)"/>
+<polyline points="115,100 150,60 175,35" fill="none" stroke="#ff8a5c" stroke-width="1.6" opacity="0.8" filter="url(#glow)"/>
+<polyline points="80,110 70,70 100,50 115,100" fill="none" stroke="#ff8a5c" stroke-width="1.6" opacity="0.8" filter="url(#glow)"/>
+<circle cx="60" cy="150" r="4.5" fill="#ff8a5c" opacity="0.35" filter="url(#glow)"/>
+<circle cx="60" cy="150" r="2.6" fill="#fff" filter="url(#glow)"/>
+<circle cx="115" cy="100" r="4.5" fill="#ff8a5c" opacity="0.35" filter="url(#glow)"/>
+<circle cx="115" cy="100" r="2.6" fill="#fff" filter="url(#glow)"/>
+<circle cx="120" cy="160" r="4.5" fill="#ff8a5c" opacity="0.35" filter="url(#glow)"/>
+<circle cx="120" cy="160" r="2.6" fill="#fff" filter="url(#glow)"/>
+<circle cx="80" cy="110" r="4.5" fill="#ff8a5c" opacity="0.35" filter="url(#glow)"/>
+<circle cx="80" cy="110" r="2.6" fill="#fff" filter="url(#glow)"/>
+<circle cx="175" cy="35" r="4.5" fill="#ff8a5c" opacity="0.35" filter="url(#glow)"/>
+<circle cx="175" cy="35" r="2.6" fill="#fff" filter="url(#glow)"/>
+<circle cx="70" cy="70" r="4.5" fill="#ff8a5c" opacity="0.35" filter="url(#glow)"/>
+<circle cx="70" cy="70" r="2.6" fill="#fff" filter="url(#glow)"/>
+<circle cx="140" cy="125" r="4.5" fill="#ff8a5c" opacity="0.35" filter="url(#glow)"/>
+<circle cx="140" cy="125" r="2.6" fill="#fff" filter="url(#glow)"/>
+<circle cx="150" cy="60" r="4.5" fill="#ff8a5c" opacity="0.35" filter="url(#glow)"/>
+<circle cx="150" cy="60" r="2.6" fill="#fff" filter="url(#glow)"/>
+<circle cx="100" cy="50" r="4.5" fill="#ff8a5c" opacity="0.35" filter="url(#glow)"/>
+<circle cx="100" cy="50" r="2.6" fill="#fff" filter="url(#glow)"/>
+<text x="100" y="222" text-anchor="middle" font-family="Georgia, serif" font-size="15" letter-spacing="3" fill="#ff8a5c">SAGITARIO</text>
+</svg>

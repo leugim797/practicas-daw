@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Conde te encuentra - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body data-sonido="latido-apagandose">
+<main class="final">
+<!-- Cabecera: número de final y título -->
+<p class="numero-final">Final 5 de 9</p>
+<h1>El Conde te encuentra</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<div class="escena">
+<img class="escena-img" src="img/final-conde.webp" alt="Cierre del Conde: una mano fría en tu cuello">
+</div>
+<!-- Texto del final -->
+<p>El Conde Vladislav te encuentra, y esta vez no sonríe. Una mano fría te agarra el cuello. Mañana habrá otra sombra en los retratos de la galería.</p>
+<!-- Volver a empezar: el motor borra la partida y conserva los finales descubiertos -->
+<p><a class="btn" href="../index.html" data-reiniciar>Volver a empezar</a></p>
+</main>
+<!-- Motor común: va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// Anota este final para el contador «Finales descubiertos» de la portada
+Juego.registrarFinal("conde");
+</script>
+</body>
+</html>

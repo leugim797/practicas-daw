@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El vestíbulo - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+<style>
+/* Resaltado de las 4 zonas del mapa: son divs decorativos que no capturan el ratón para no tapar las áreas */
+.zona-mapa { pointer-events: none; }
+.zona-mapa.activa { border-color: var(--oro); background: rgba(201, 164, 92, .18); }
+</style>
+</head>
+<body>
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>El vestíbulo</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<!-- Coordenadas del mapa ajustadas a la imagen real (base 800x450) -->
+<!-- Dos columnas: texto y opciones a la izquierda, imagen fija a la derecha -->
+<div class="dos-columnas">
+<div class="escena">
+<img class="escena-img" src="img/03-vestibulo.webp" alt="Vestíbulo enorme con una escalera, la biblioteca a un lado, el comedor al otro y una puerta baja que da al sótano" usemap="#mapa-vestibulo">
+<div class="zona zona-mapa" id="zona-escalera" style="left:71%;top:28%;width:29%;height:56%"></div>
+<div class="zona zona-mapa" id="zona-biblioteca" style="left:4%;top:17.5%;width:18.5%;height:61%"></div>
+<div class="zona zona-mapa" id="zona-comedor" style="left:31.5%;top:35.5%;width:16%;height:40%"></div>
+<div class="zona zona-mapa" id="zona-sotano" style="left:59%;top:54%;width:10%;height:23.5%"></div>
+</div>
+<map name="mapa-vestibulo">
+<area shape="rect" coords="568,125,800,375" href="08-galeria.html" alt="Subir por la escalera a la galería" title="Escalera" data-zona="zona-escalera">
+<area shape="rect" coords="32,78,180,350" href="05-biblioteca.html" alt="Entrar en la biblioteca" title="Biblioteca" data-zona="zona-biblioteca">
+<area shape="rect" coords="252,159,380,337" href="06-comedor.html" alt="Entrar en el comedor" title="Comedor" data-zona="zona-comedor">
+<area shape="rect" coords="472,241,552,346" href="07-sotano.html" alt="Abrir la puerta del sótano" title="Sótano" data-zona="zona-sotano">
+</map>
+<div class="columna-texto">
+<!-- Texto de la escena -->
+<p>Igor, el mayordomo, un hombre pálido y encorvado, te abre sin decir palabra. «El señor Conde cenará pronto. Puede esperar donde guste», murmura antes de desaparecer. El vestíbulo es enorme: una escalera sube a la galería (a la derecha), a la izquierda ves la biblioteca, en el centro el comedor y, junto a él, una puerta baja que da al sótano.</p>
+<p class="nota">Pulsa sobre la imagen o elige una opción:</p>
+<!-- Opciones: elecciones que llevan a otras escenas -->
+<ul class="opciones">
+<li><a class="opcion" href="08-galeria.html">Subir por la escalera</a></li>
+<li><a class="opcion" href="05-biblioteca.html">Entrar en la biblioteca</a></li>
+<li><a class="opcion" href="06-comedor.html">Entrar en el comedor</a></li>
+<li><a class="opcion" href="07-sotano.html">Abrir la puerta del sótano</a></li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// Mapa de imágenes: las coords de <area> son píxeles de una imagen de 800 px; se reescalan al ancho real para que sigan encajando
+const imagenVestibulo = document.querySelector("img[usemap]");
+const areasMapa = document.querySelectorAll("area");
+
+areasMapa.forEach(function (area) {
+  area.dataset.coordsOriginales = area.coords;
+  // Resalta la zona asociada al pasar el ratón o enfocar con teclado
+  const zonaResaltada = document.getElementById(area.dataset.zona);
+  ["mouseover", "focus"].forEach(function (nombreEvento) {
+    area.addEventListener(nombreEvento, function () { zonaResaltada.classList.add("activa"); });
+  });
+  ["mouseout", "blur"].forEach(function (nombreEvento) {
+    area.addEventListener(nombreEvento, function () { zonaResaltada.classList.remove("activa"); });
+  });
+});
+
+function escalarMapa() {
+  const factor = imagenVestibulo.clientWidth / 800;
+  areasMapa.forEach(function (area) {
+    area.coords = area.dataset.coordsOriginales.split(",").map(function (coordenada) { return Math.round(coordenada * factor); }).join(",");
+  });
+}
+window.addEventListener("load", escalarMapa);
+window.addEventListener("resize", escalarMapa);
+escalarMapa();
+</script>
+</body>
+</html>

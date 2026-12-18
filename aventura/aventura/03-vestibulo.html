@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El vestíbulo - La Mansión del Conde Vladislav</title>
+<style>
+/* Variables: paleta y espaciado reutilizados en toda la página.
+   --noche fondo de página y campos · --tinta paneles y opciones · --borde líneas y marcos
+   --hueso texto principal · --niebla texto secundario y deshabilitado · --oro títulos, enlaces y foco
+   --sangre fondo de botones y opciones al pasar el ratón · --sangre-viva borde de acento y mensajes de error
+   --sangre-hover botón al pasar el ratón · --luna tono frío para detalles de luz
+   --s1..--s4 escala de espaciado (0,5 / 1 / 1,5 / 2,5 rem) · --fuente tipografía serif de ambiente gótico */
+:root{--noche:#0e0b14;--tinta:#1a1424;--borde:#3a2f4d;--hueso:#e8dfcc;--niebla:#9a9fb5;--oro:#c9a45c;
+--sangre:#8c1c2b;--sangre-viva:#e04e5f;--sangre-hover:#a82f40;--luna:#cfd8e6;--s1:.5rem;--s2:1rem;--s3:1.5rem;--s4:2.5rem;
+--fuente:Georgia,"Times New Roman",serif}
+/* Base: caja con padding incluido, fondo oscuro y tipografía legible */
+*{box-sizing:border-box}
+body{margin:0;background:var(--noche);color:var(--hueso);font-family:var(--fuente);font-size:1.15rem;line-height:1.7}
+/* Columna central de lectura, título y párrafos */
+.wrap{max-width:46rem;margin:0 auto;padding:var(--s2)}
+h1{font-size:2.4rem;color:var(--oro);letter-spacing:.02em;line-height:1.2;margin:var(--s2) 0}
+p{max-width:62ch}
+/* Enlaces: dorados, con contraste sobre el fondo; foco visible para teclado */
+a{color:var(--oro);text-decoration:underline;transition:color .2s}
+a:hover{color:var(--hueso)}
+a:focus-visible,button:focus-visible,input:focus-visible,area:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+/* Imágenes: se adaptan al ancho y llevan marco de la paleta */
+img{max-width:100%;height:auto;display:block;border:1px solid var(--borde);border-radius:4px;background:var(--tinta)}
+/* Opciones de la historia: lista de enlaces con aspecto de botón */
+.opciones{list-style:none;margin:var(--s3) 0;padding:0;display:grid;gap:var(--s1)}
+.opciones a{display:block;padding:.9rem 1.1rem;background:var(--tinta);color:var(--hueso);text-decoration:none;
+border-left:3px solid var(--borde);border-radius:4px;transition:all .2s}
+.opciones a:hover,.opciones a:focus-visible{background:var(--sangre);border-left-color:var(--sangre-viva);transform:translateX(6px)}
+/* Botones (.btn): medida táctil mínima de 44 px y estado deshabilitado */
+.btn{display:inline-block;min-height:44px;padding:.8rem 1.6rem;background:var(--sangre);color:var(--hueso);
+border:1px solid var(--sangre-viva);border-radius:4px;font:inherit;text-decoration:none;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--sangre-hover);color:var(--hueso)}
+.btn:disabled{background:var(--tinta);color:var(--niebla);border-color:var(--borde);cursor:not-allowed}
+/* Texto auxiliar: .sec nota secundaria, .pista cursiva */
+.sec{font-size:1rem;color:var(--niebla)}
+.pista{font-style:italic}
+/* Contenedor de la imagen de escena */
+.escena{position:relative}
+/* Zona resaltada sobre la imagen al pasar el ratón o enfocar un área del mapa */
+.zona{position:absolute;border:2px solid var(--oro);border-radius:4px;background:rgba(192,57,75,.25);opacity:0;transition:opacity .2s;pointer-events:none}
+.zona.on{opacity:1}
+</style>
+</head>
+<body>
+<main class="wrap">
+<!-- Cabecera: título de la escena -->
+<h1>El vestíbulo</h1>
+<!-- Imagen de la escena -->
+<div class="escena">
+<img src="img/03-vestibulo.svg" width="800" height="450" usemap="#mapa" alt="Vestíbulo enorme con una escalera de mármol, la biblioteca a la derecha, el comedor a la izquierda y una puerta baja bajo la escalera">
+<div class="zona" id="z-08" style="left:70%;top:20%;width:25%;height:68.9%"></div>
+<div class="zona" id="z-05" style="left:5%;top:24.4%;width:23.75%;height:60%"></div>
+<div class="zona" id="z-06" style="left:32.5%;top:33.3%;width:17.5%;height:48.9%"></div>
+<div class="zona" id="z-07" style="left:53.75%;top:48.9%;width:13.75%;height:37.8%"></div>
+</div>
+<!-- Mapa de áreas clicables sobre la imagen -->
+<map name="mapa">
+<area shape="rect" coords="560,90,760,400" href="08-galeria.html" alt="Subir por la escalera de mármol a la galería" title="Escalera" data-z="z-08">
+<area shape="rect" coords="40,110,230,380" href="05-biblioteca.html" alt="Entrar en la biblioteca" title="Biblioteca" data-z="z-05">
+<area shape="rect" coords="260,150,400,370" href="06-comedor.html" alt="Entrar en el comedor" title="Comedor" data-z="z-06">
+<area shape="rect" coords="430,220,540,390" href="07-sotano.html" alt="Abrir la puerta del sótano" title="Sótano" data-z="z-07">
+</map>
+<!-- Texto de la escena -->
+<p>Igor, el mayordomo, un hombre pálido y encorvado, te abre sin decir palabra. «El señor Conde cenará pronto. Puede esperar donde guste», murmura antes de desaparecer. El vestíbulo es enorme: una escalera de mármol sube a la galería, a la derecha ves la biblioteca, a la izquierda el comedor y, bajo la escalera, una puerta baja que da al sótano.</p>
+<p class="sec">Pulsa sobre la imagen o elige una opción:</p>
+<!-- Opciones: elecciones que llevan a otras escenas -->
+<ul class="opciones">
+<li><a href="08-galeria.html">Subir por la escalera</a></li>
+<li><a href="05-biblioteca.html">Entrar en la biblioteca</a></li>
+<li><a href="06-comedor.html">Entrar en el comedor</a></li>
+<li><a href="07-sotano.html">Abrir la puerta del sótano</a></li>
+</ul>
+<!-- Pie: fin del contenido -->
+</main>
+<script>
+// Imagen con mapa de áreas y las áreas clicables
+var imagenVestibulo=document.querySelector("img[usemap]"),areasMapa=document.querySelectorAll("area");
+// Guarda las coords originales (800 px) y resalta la zona asociada al pasar el ratón o enfocar con teclado
+areasMapa.forEach(function(area){area.dataset.coordsOriginales=area.coords;
+var zonaResaltada=document.getElementById(area.dataset.z);
+["mouseover","focus"].forEach(function(evento){area.addEventListener(evento,function(){zonaResaltada.classList.add("on")})});
+["mouseout","blur"].forEach(function(evento){area.addEventListener(evento,function(){zonaResaltada.classList.remove("on")})})});
+// Las coords de <area> son en píxeles: se reescalan al ancho real de la imagen para que sigan encajando
+function escalar(){var factor=imagenVestibulo.clientWidth/800;
+areasMapa.forEach(function(area){area.coords=area.dataset.coordsOriginales.split(",").map(function(coordenada){return Math.round(coordenada*factor)}).join(",")})}
+window.addEventListener("load",escalar);window.addEventListener("resize",escalar);escalar();
+</script>
+</body>
+</html>

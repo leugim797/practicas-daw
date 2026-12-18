@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La biblioteca - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body>
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>La biblioteca</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<!-- Dos columnas: texto y opciones a la izquierda, imagen fija a la derecha -->
+<div class="dos-columnas">
+<div class="escena">
+<img class="escena-img" src="img/05-biblioteca.webp" alt="Biblioteca de miles de libros polvorientos con un atril y un pergamino escrito con tinta roja">
+</div>
+<div class="columna-texto">
+<!-- Texto de la escena -->
+<p>Miles de libros polvorientos y un olor a cera. Sobre el atril hay un pergamino con una frase escrita con tinta roja: <em>«Cuanto más grande soy, menos me ves. ¿Qué soy?»</em> Al pie, un dibujo de una estantería que parece girar si aciertas.</p>
+<!-- Acertijo: la respuesta correcta abre el pasadizo -->
+<form id="formularioAcertijo" novalidate>
+<div class="campo"><label for="campoRespuesta">¿Qué soy?</label>
+<input type="text" id="campoRespuesta" name="respuesta" autocomplete="off" aria-describedby="mensajeError"></div>
+<p class="mensaje fallo" id="mensajeError" role="alert"></p>
+<button class="btn" type="submit">Responder</button>
+</form>
+<!-- Opciones: elecciones que llevan a otras escenas -->
+<ul class="opciones">
+<li><a class="opcion" href="03-vestibulo.html">Volver al vestíbulo</a></li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// Al entrar se ve el acertijo del pergamino: se apunta solo en el bloc
+Juego.anotar("nota-acertijo");
+
+// Comprueba la respuesta ignorando mayúsculas y espacios; si acierta avanza (conservando el estado), si no avisa y devuelve el foco al campo
+const formularioAcertijo = document.getElementById("formularioAcertijo");
+const campoRespuesta = document.getElementById("campoRespuesta");
+const mensajeError = document.getElementById("mensajeError");
+formularioAcertijo.addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  const respuesta = campoRespuesta.value.toLowerCase().replace(/\s+/g, "");
+  if (respuesta === "oscuridad") {
+    Juego.irA("11-pasadizo.html");
+  } else {
+    mensajeError.textContent = "La estantería no se mueve. Esa no es la respuesta.";
+    campoRespuesta.focus();
+  }
+});
+</script>
+</body>
+</html>

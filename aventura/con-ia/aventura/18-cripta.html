@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La cripta - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body data-sonido="latido-lento">
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>La cripta</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<!-- Dos columnas: texto y opciones a la izquierda, imagen fija a la derecha -->
+<div class="dos-columnas">
+<div class="escena">
+<img class="escena-img" src="img/18-cripta.webp" alt="Cripta fría con el ataúd abierto y vacío del Conde en el centro y una reja oxidada al fondo">
+</div>
+<div class="columna-texto">
+<!-- Texto de la escena -->
+<p>Una cripta fría con el ataúd del Conde en el centro, abierto y vacío. Sabes que volverá antes del amanecer y no tienes ninguna arma. Una reja oxidada da al cementerio.</p>
+<!-- Opciones: elecciones que llevan a otras escenas -->
+<ul class="opciones" id="listaOpciones">
+<li><a class="opcion" href="16-capilla.html">Capilla</a></li>
+<li><a class="opcion" href="final-conde.html">Ataúd</a></li>
+<li><a class="opcion" href="04-cementerio.html">Reja</a></li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// Solo con la estaca aparece la opción de clavarla (se crea aquí, no existe sin ella)
+if (Juego.tiene("estaca")) {
+  const itemEstaca = document.createElement("li");
+  const enlaceEstaca = document.createElement("a");
+  enlaceEstaca.className = "opcion";
+  enlaceEstaca.href = "19-cripta-estaca.html";
+  enlaceEstaca.textContent = "Clavar la estaca";
+  itemEstaca.appendChild(enlaceEstaca);
+  document.getElementById("listaOpciones").prepend(itemEstaca);
+  Juego.actualizarEnlaces();
+}
+</script>
+</body>
+</html>

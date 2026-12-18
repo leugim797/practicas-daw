@@ -1,0 +1,233 @@
+/* Estilos comunes de La Mansión del Conde Vladislav (Versión IA).
+   Las fuentes se cargan con <link> en cada página (preconnect + display=swap); aquí solo el respaldo Georgia. */
+
+/* Variables: mismos nombres y valores que DESIGN.md */
+:root {
+  --noche: #0e0b14; --tinta: #1a1424; --borde: #3a2f4d; --hueso: #e8dfcc; --niebla: #9a9fb5; --oro: #c9a45c;
+  --sangre: #8c1c2b; --sangre-viva: #e04e5f; --sangre-hover: #a82f40; --luna: #cfd8e6;
+  --fuente-titulo: "Pirata One", Georgia, serif; --fuente-texto: "Alegreya", Georgia, serif;
+  --suave: cubic-bezier(.22, .61, .36, 1);
+  --s1: .5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2.5rem;
+  --alto-barra: 3.5rem;
+}
+
+/* Base: cuerpo con hueco para la barra fija y columna de lectura */
+* { box-sizing: border-box; }
+body { margin: 0; padding-top: var(--alto-barra); background: var(--noche); color: var(--hueso); font: 1.2rem/1.7 var(--fuente-texto); }
+main { max-width: 48rem; margin: 0 auto; padding: var(--s3) var(--s2) var(--s4); }
+h1, h2 { font-family: var(--fuente-titulo); font-weight: 400; margin: var(--s3) 0 var(--s1); }
+h1 { font-size: 2.8rem; line-height: 1.1; color: var(--oro); }
+h2 { font-size: 1.8rem; }
+p { max-width: 62ch; }
+small { font-size: 1rem; color: var(--niebla); }
+.nota { font-style: italic; color: var(--niebla); border-left: 3px solid var(--oro); padding-left: var(--s2); margin: var(--s1) 0; }
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 3px; }
+a { color: var(--oro); text-decoration: underline; transition: .2s; }
+a:hover { color: var(--hueso); }
+
+/* Imagen de escena: si falta el archivo se ve un marco de color con el texto alternativo */
+.escena { position: relative; overflow: hidden; border-radius: 4px; border: 1px solid var(--borde); margin: var(--s2) 0; }
+.escena-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; color: var(--niebla); font-size: 1rem;
+  background: linear-gradient(#2a1f3d, var(--noche)); }
+/* Finales verticales: se muestran enteros sobre fondo oscuro para no recortarlos ni deformarlos en el marco 16:9 */
+.escena-img[src*="final-conde"], .escena-img[src*="final-vampiro"], .escena-img[src*="final-foso"] { object-fit: contain; background: var(--noche); }
+
+/* Zonas pulsables sobre la imagen (mapa de 03, lápida de 04, puertas): se posicionan con left/top/width/height en % */
+.zona { position: absolute; display: block; border: 2px solid transparent; border-radius: 4px; transition: .2s var(--suave); }
+.zona:hover, .zona:focus-visible { border-color: var(--oro); background: rgba(201, 164, 92, .18); }
+.zona-texto { position: absolute; left: 50%; bottom: 105%; transform: translateX(-50%); width: max-content; max-width: 22rem;
+  padding: var(--s1) var(--s2); background: var(--tinta); border: 1px solid var(--oro); border-radius: 4px; font-size: 1rem;
+  color: var(--hueso); opacity: 0; pointer-events: none; transition: .2s var(--suave); }
+.zona:hover .zona-texto, .zona:focus-visible .zona-texto { opacity: 1; }
+/* Retratos de los extremos (08): el texto se alinea al borde de su zona para no salirse de la imagen (overflow:hidden lo recortaría) */
+.retrato--izq .zona-texto { left: 0; transform: none; }
+.retrato--der .zona-texto { left: auto; right: 0; transform: none; }
+
+/* Escena a dos columnas (17 escenas de opciones y formularios): texto a la izquierda, imagen fija a la derecha; sin overflow en ancestros para no romper sticky */
+main:has(> .dos-columnas) { max-width: 90rem; padding-top: var(--s2); }
+main:has(> .dos-columnas) > h1 { margin: 0 0 var(--s1); }
+.dos-columnas { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,3fr); gap: var(--s3); align-items: start; }
+.dos-columnas > .escena { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--alto-barra) + var(--s2)); align-self: start; margin: 0; }
+.columna-texto { grid-column: 1; grid-row: 1; min-width: 0; font-size: 1.1rem; line-height: 1.55; }
+.columna-texto > :first-child { margin-top: 0; }
+.columna-texto .opciones { margin: var(--s2) 0 0; }
+.columna-texto .opcion { padding: .75rem 1.1rem; }
+.dos-columnas .zona-texto { max-width: 18rem; }
+
+/* Opciones: lista sin viñetas con barra de sangre que crece desde la izquierda */
+.opciones { list-style: none; margin: var(--s2) 0; padding: 0; }
+.opcion { position: relative; overflow: hidden; z-index: 0; display: block; width: 100%; margin: var(--s1) 0; padding: .9rem 1.1rem;
+  background: var(--tinta); border: 0; border-left: 3px solid var(--borde); border-radius: 4px; color: var(--hueso);
+  font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: .2s var(--suave); }
+.opcion::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--sangre);
+  transform: scaleX(0); transform-origin: left; transition: transform .2s var(--suave); }
+.opcion::after { content: "\203A"; position: absolute; right: 1rem; color: var(--oro); opacity: 0; transform: translateX(-8px); transition: .2s var(--suave); }
+.opcion:hover, .opcion:focus-visible { color: var(--hueso); border-left-color: var(--sangre-viva); transform: translateX(6px); }
+.opcion:hover::before, .opcion:focus-visible::before { transform: scaleX(1); }
+.opcion:hover::after, .opcion:focus-visible::after { opacity: 1; transform: none; }
+
+/* Puertas: tarjetas-botón con imagen 4:3 y texto debajo; rollover dorado como .zona */
+.puertas { list-style: none; display: flex; justify-content: center; gap: var(--s2); margin: var(--s2) 0; padding: 0; }
+.puerta { display: block; width: 220px; text-align: center; text-decoration: none; color: var(--hueso); background: var(--tinta);
+  border: 2px solid var(--borde); border-radius: 4px; overflow: hidden; transition: .2s var(--suave); }
+.puertas--anchas .puerta { width: 300px; }
+.puerta img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.puerta span { display: block; padding: var(--s1); }
+.puerta:hover, .puerta:focus-visible { border-color: var(--oro); background: rgba(201, 164, 92, .18); color: var(--oro); transform: translateY(-4px); }
+
+/* El atributo hidden debe ganar a los display de .btn, .opcion, etc. */
+[hidden] { display: none !important; }
+
+/* Botones */
+.btn { display: inline-block; min-height: 44px; padding: .8rem 1.6rem; background: var(--sangre); color: var(--hueso);
+  border: 1px solid var(--sangre-viva); border-radius: 4px; font: 700 1.1rem var(--fuente-texto); text-decoration: none; cursor: pointer; transition: .2s var(--suave); }
+.btn:hover { background: var(--sangre-hover); transform: translateY(-2px); }
+.btn:disabled { background: var(--tinta); color: var(--niebla); border-color: var(--borde); cursor: not-allowed; transform: none; }
+
+/* Campos de texto, desplegables y radios: etiqueta visible y error en sangre viva */
+label, legend { display: block; margin-top: var(--s2); }
+input[type="text"], input[type="number"], select, textarea { width: 100%; padding: .7rem; background: var(--noche); color: var(--hueso);
+  border: 1px solid var(--niebla); border-radius: 4px; font: 1.1rem/1.5 var(--fuente-texto); }
+input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus { border-color: var(--oro); }
+input[type="radio"] { accent-color: var(--oro); width: 1.2rem; height: 1.2rem; margin-right: var(--s1); }
+
+/* Mensajes (acierto y fallo) de formularios y minijuegos */
+.mensaje { min-height: 1.7em; margin: var(--s1) 0; }
+.mensaje.acierto { color: var(--oro); }
+.mensaje.fallo { color: var(--sangre-viva); }
+
+/* Finales: marco con borde superior de sangre */
+.final { border-top: 3px solid var(--sangre); background: var(--tinta); padding: var(--s2) var(--s3); text-align: center; border-radius: 4px; }
+.final h1 { margin-top: 0; }
+/* El párrafo (max-width 62ch) se centra como bloque: sin esto queda pegado a la izquierda y el botón se descentra */
+.final p { margin-left: auto; margin-right: auto; }
+.numero-final { margin: 0 auto; font-size: 1rem; color: var(--niebla); }
+
+/* Texto secundario de los finales (p. ej. "todos los secretos"): centrado, dorado apagado y separado del texto previo */
+.extra { margin: var(--s3) auto 0; text-align: center; color: var(--oro); opacity: .8; font-style: italic; font-size: 1.05rem; }
+
+/* Barra fija (la inyecta juego.js) */
+.barra-juego { position: fixed; top: 0; left: 0; right: 0; height: var(--alto-barra); z-index: 30;
+  background: var(--tinta); border-bottom: 1px solid var(--borde); }
+.barra-contenido { max-width: 48rem; height: 100%; margin: 0 auto; padding: 0 var(--s1); display: flex; gap: var(--s1); }
+.boton-barra { flex: 1; min-height: 44px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--hueso);
+  font: 1.2rem var(--fuente-titulo); cursor: pointer; transition: .2s; }
+.boton-barra:hover { color: var(--oro); }
+.boton-barra.activo, .boton-barra[aria-pressed="true"] { border-bottom-color: var(--oro); color: var(--oro); }
+.boton-barra.parpadea { animation: parpadeo .5s 3; }
+.contador-objetos { display: inline-block; color: var(--oro); }
+.contador-objetos.sube { animation: rebote .4s var(--suave); }
+
+/* Paneles de inventario y bloc: flotan bajo la barra y se deslizan desde la derecha */
+.panel { position: fixed; top: calc(var(--alto-barra) + var(--s1)); right: var(--s2); z-index: 25; width: 22rem; max-height: calc(100vh - 5rem);
+  overflow-y: auto; padding: var(--s2) var(--s3) var(--s3); background: var(--tinta); border: 1px solid var(--borde); border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .5); visibility: hidden; opacity: 0; transform: translateX(2rem);
+  transition: transform .5s var(--suave), opacity .5s var(--suave), visibility 0s .5s; }
+.panel.abierto { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.panel-bloc { width: 26rem; }
+.panel h2 { margin-top: 0; }
+.rejilla { display: grid; grid-template-columns: repeat(3, 4.5rem); gap: var(--s1); }
+.casilla { display: flex; align-items: center; justify-content: center; width: 4.5rem; height: 4.5rem; padding: 0; overflow: hidden;
+  background: var(--noche); border: 1px solid var(--borde); border-radius: 4px; color: var(--oro); font: 1rem/1.1 var(--fuente-titulo);
+  text-align: center; overflow-wrap: anywhere; cursor: pointer; transition: .2s; }
+.casilla:hover, .casilla:focus-visible { border-color: var(--oro); }
+.casilla.vacia { border-style: dashed; color: var(--niebla); }
+.casilla.vacia img { filter: grayscale(1); opacity: .35; }
+.casilla img { width: 100%; height: 100%; object-fit: contain; }
+.casilla.destello, .boton-barra.destello { animation: destello .9s var(--suave); }
+.descripcion { margin-top: var(--s2); padding: var(--s1) var(--s2); background: var(--noche); border-left: 3px solid var(--oro); border-radius: 4px; }
+.descripcion b { color: var(--oro); }
+.notas-automaticas .nota.nueva { animation: resaltado 2s var(--suave); }
+.notas-automaticas small { display: block; }
+.panel textarea { resize: vertical; }
+
+/* Aviso temporal ("Has cogido: Estaca") */
+.aviso { position: fixed; top: calc(var(--alto-barra) + var(--s1)); left: 50%; z-index: 26; padding: var(--s1) var(--s3); background: var(--tinta);
+  border: 1px solid var(--oro); border-radius: 4px; color: var(--hueso); opacity: 0; transform: translate(-50%, -.5rem);
+  pointer-events: none; transition: .4s var(--suave); }
+.aviso.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* Minijuegos: marco común */
+.minijuego { margin: var(--s3) 0; padding: var(--s3); background: var(--tinta); border: 1px solid var(--borde); border-radius: 4px; }
+.minijuego h2 { margin-top: 0; }
+
+/* Transición: velo con niebla al entrar y al salir (la activa juego.js con las clases entrando y saliendo) */
+.velo-pagina { position: fixed; inset: 0; z-index: 20; overflow: hidden; background: var(--noche); opacity: 0; pointer-events: none; }
+.velo-pagina::after { content: ""; position: absolute; inset: -20% -40%; background: radial-gradient(ellipse, rgba(154, 159, 181, .15), transparent 60%); }
+.entrando .velo-pagina { animation: velo-entra .8s var(--suave) backwards; }
+.entrando .velo-pagina::after { animation: niebla 2s linear backwards; }
+.entrando .escena-img { animation: zoom 1.2s var(--suave) backwards; }
+.saliendo .velo-pagina { animation: velo-sale .35s var(--suave) forwards; }
+.cascada { animation: cascada .5s var(--suave) backwards; animation-delay: calc(var(--n, 0) * .12s); }
+
+@keyframes velo-entra { from { opacity: 1; } to { opacity: 0; } }
+@keyframes velo-sale { from { opacity: 0; } to { opacity: 1; } }
+@keyframes niebla { from { transform: translateX(-15%); } to { transform: translateX(15%); } }
+@keyframes zoom { from { transform: scale(1.06) translateX(1.5%); } to { transform: none; } }
+@keyframes cascada { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes rebote { from { transform: scale(1.4); } to { transform: scale(1); } }
+@keyframes destello-grande { from { box-shadow: 0 0 0 0 rgba(201, 164, 92, .8); } to { box-shadow: 0 0 0 1.2rem rgba(201, 164, 92, 0); } }
+@keyframes destello { from { box-shadow: 0 0 0 0 rgba(201, 164, 92, .8); } to { box-shadow: 0 0 0 .9rem rgba(201, 164, 92, 0); } }
+@keyframes parpadeo { 50% { background: var(--oro); color: var(--noche); } }
+@keyframes resaltado { from { background: rgba(201, 164, 92, .35); } to { background: transparent; } }
+
+/* Sin movimiento si el usuario lo pide */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Minijuego candado (09): cuatro ruedas 0-9 con botones arriba/abajo; reutilizable para cualquier combinación numérica */
+.candado { margin: var(--s2) 0; }
+.candado-ruedas { display: flex; gap: var(--s2); justify-content: center; padding: var(--s2); background: var(--tinta); border: 1px solid var(--borde); border-radius: 8px; }
+.candado-rueda { display: flex; flex-direction: column; align-items: center; gap: var(--s1); margin: 0; padding: 0; border: 0; }
+.candado-flecha { width: 3.5rem; min-height: 44px; padding: 0; background: var(--noche); color: var(--oro); border: 1px solid var(--borde); border-radius: 4px; font-size: 1.2rem; cursor: pointer; transition: .2s var(--suave); }
+.candado-flecha:hover { border-color: var(--oro); background: var(--borde); }
+.candado-cifra { display: flex; align-items: center; justify-content: center; width: 3.5rem; height: 4.5rem; background: var(--noche); border: 2px solid var(--oro); border-radius: 4px; color: var(--hueso); font: 2.4rem/1 var(--fuente-titulo); }
+.candado-etiqueta { position: absolute; left: -9999px; }
+.candado-acciones { display: flex; justify-content: center; margin-top: var(--s2); }
+.candado.sacudida .candado-ruedas { animation: candado-sacudida .4s linear; }
+.candado.abierto .candado-ruedas { border-color: var(--oro); animation: destello-grande .8s var(--suave); }
+.candado.abierto .candado-cifra { color: var(--oro); }
+@keyframes candado-sacudida { 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+
+/* Minijuego puzle deslizante 3x3 (13): la imagen llega por --imagen-puzle (url(...)); imagen 16:9 recortada al cuadrado central (background-size: auto 300%) */
+.puzle { --imagen-puzle: url("../img/13-bodega.webp"); margin: var(--s2) 0; text-align: center; }
+.puzle-tablero { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4px; width: 20rem; aspect-ratio: 1; margin: 0 auto; padding: var(--s1); background: var(--tinta); border: 1px solid var(--borde); border-radius: 8px; }
+.puzle-ficha { position: relative; padding: 0; background-color: var(--noche); background-image: var(--imagen-puzle); background-size: auto 300%; border: 2px solid var(--borde); border-radius: 4px; color: var(--hueso); font: 2rem/1 var(--fuente-titulo); cursor: pointer; transition: border-color .2s var(--suave); }
+.puzle-ficha:hover { border-color: var(--oro); }
+.puzle-ficha:disabled { cursor: default; }
+.puzle-numero { position: absolute; top: 2px; left: 4px; font-size: 1rem; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+.puzle-info { display: flex; align-items: center; justify-content: center; gap: var(--s3); margin-top: var(--s2); }
+.puzle.resuelto .puzle-tablero { border-color: var(--oro); animation: destello-grande .8s var(--suave); }
+.puzle.resuelto .puzle-ficha { border-color: var(--oro); }
+@media (prefers-reduced-motion: reduce) { .puzle.resuelto .puzle-tablero { animation: none; } .puzle-ficha { transition: none; } }
+
+/* Minijuego memoria (08): seis cartas-botón en rejilla 3x2 que se voltean; cada retrato pone su imagen en --imagen-cara */
+.memoria { margin: var(--s2) 0; }
+.memoria-info { text-align: center; margin: 0 0 var(--s1); color: var(--niebla); }
+.memoria-tablero { display: grid; grid-template-columns: repeat(3, 8rem); gap: var(--s2); justify-content: center; padding: var(--s2); background: var(--tinta); border: 1px solid var(--borde); border-radius: 8px; }
+.memoria-carta { position: relative; aspect-ratio: 3 / 4; padding: 0; background: none; border: 0; cursor: pointer; perspective: 600px; color: inherit; font: inherit; }
+.memoria-giro { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s var(--suave); }
+.memoria-carta.volteada .memoria-giro, .memoria-carta.encontrada .memoria-giro { transform: rotateY(180deg); }
+.memoria-cara { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); backface-visibility: hidden; border: 2px solid var(--borde); border-radius: 6px; background-size: cover; background-position: center; }
+.memoria-dorso { background-color: var(--noche); background-image: url("../img/retrato-reverso.webp"); color: var(--oro); font-size: 0; }
+.memoria-frente { transform: rotateY(180deg); background-color: var(--noche); background-image: var(--imagen-cara, none); border-color: var(--oro); color: var(--hueso); justify-content: flex-end; }
+/* El nombre queda como pie legible sobre degradado oscuro */
+.memoria-nombre { width: 100%; padding: var(--s1) 0 .2rem; font: 1rem/1.2 var(--fuente-titulo); text-shadow: 0 0 4px #000; background: linear-gradient(transparent, rgba(0, 0, 0, .85)); border-radius: 0 0 4px 4px; }
+.memoria-carta:hover .memoria-dorso { border-color: var(--oro); }
+.memoria-carta.encontrada .memoria-frente { box-shadow: 0 0 .8rem rgba(201, 164, 92, .6); }
+.memoria.completo .memoria-tablero { border-color: var(--oro); animation: destello-grande .8s var(--suave); }
+.memoria-carta--dama { --imagen-cara: url("../img/retrato-1.webp"); }
+.memoria-carta--soldado { --imagen-cara: url("../img/retrato-2.webp"); }
+.memoria-carta--caballero { --imagen-cara: url("../img/retrato-3.webp"); }
+.memoria-carta--nina { --imagen-cara: url("../img/retrato-4.webp"); }
+.memoria-carta--erudito { --imagen-cara: url("../img/retrato-5.webp"); }
+.memoria-carta--obispo { --imagen-cara: url("../img/retrato-6.webp"); }
+
+/* Minijuego huida (17): canvas de 3 carriles, corazones de vida y barra de tiempo */
+.huida { margin: var(--s2) 0; }
+.huida-estado { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s1); }
+.huida-vidas { color: var(--sangre-viva); font-size: 1.6rem; letter-spacing: .2em; min-width: 4.5rem; }
+.huida-tiempo { flex: 1; height: 1rem; accent-color: var(--oro); }
+.huida-lienzo { display: block; width: 100%; height: auto; background: var(--tinta); border: 1px solid var(--borde); border-radius: 8px; cursor: pointer; }
+.huida-acciones { display: flex; justify-content: center; margin-top: var(--s2); }

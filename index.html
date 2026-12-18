@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prácticas de 1.º de DAW · Miguel Ángel Herrera</title>
+  <meta name="description" content="Prácticas de clase de 1.º de DAW: la versión que entregué y, en varias, una segunda versión rehecha con IA.">
+  <style>
+    :root {
+      --fondo: #f6f4ef;
+      --tarjeta: #ffffff;
+      --texto: #1f2328;
+      --suave: #5b6168;
+      --linea: #dcd8cf;
+      --acento: #1d5c63;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      line-height: 1.5;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 48px 20px 64px; }
+    h1 { font-size: 34px; margin: 0 0 8px; }
+    .intro { color: var(--suave); max-width: 640px; margin: 0 0 8px; }
+    .volver { display: inline-block; margin-bottom: 32px; color: var(--acento); }
+    h2 { font-size: 20px; margin: 40px 0 16px; padding-bottom: 6px; border-bottom: 1px solid var(--linea); }
+    .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .practica {
+      background: var(--tarjeta);
+      border: 1px solid var(--linea);
+      border-radius: 10px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .practica h3 { margin: 0; font-size: 18px; }
+    .practica p { margin: 0; color: var(--suave); font-size: 15px; flex: 1; }
+    .enlaces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .enlaces a {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--acento);
+      color: var(--acento);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .enlaces a.principal { background: var(--acento); color: #fff; }
+    .enlaces a:hover, .enlaces a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+    footer { margin-top: 48px; color: var(--suave); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Prácticas de 1.º de DAW</h1>
+    <p class="intro">
+      Ejercicios de clase del curso 2025-2026. «Versión de clase» es lo que entregué, con lo que sabía en ese momento.
+      «Con IA» es la misma práctica rehecha después dirigiendo a una IA, para ver hasta dónde podía llegar la idea.
+    </p>
+    <a class="volver" href="https://leugim797.github.io/">← Volver al portfolio</a>
+
+    <h2>Lenguaje de Marcas</h2>
+    <div class="lista">
+      <article class="practica">
+        <h3>Catálogo de Stardew Valley</h3>
+        <p>Catálogo de cultivos en cuatro páginas (primavera, verano, otoño e isla), enlazadas entre sí.</p>
+        <div class="enlaces">
+          <a class="principal" href="catalogo/">Versión de clase</a>
+          <a href="catalogo/con-ia/">Con IA</a>
+        </div>
+      </article>
+      <article class="practica">
+        <h3>Mapa sensible</h3>
+        <p>Mapa de imagen con cinco zonas: un piso de estudiantes contado como un reino de fantasía.</p>
+        <div class="enlaces">
+          <a class="principal" href="mapa-sensible/">Versión de clase</a>
+          <a href="mapa-sensible/con-ia/">Con IA</a>
+        </div>
+      </article>
+      <article class="practica">
+        <h3>Aventura en la mansión</h3>
+        <p>Elige tu propia aventura: una noche en la mansión de un vampiro, con varios caminos y finales.</p>
+        <div class="enlaces">
+          <a class="principal" href="aventura/">Versión de clase</a>
+          <a href="aventura/con-ia/">Con IA</a>
+        </div>
+      </article>
+    </div>
+
+    <h2>Programación</h2>
+    <div class="lista">
+      <article class="practica">
+        <h3>Áreas de figuras planas</h3>
+        <p>Calcula el área de nueve figuras. Fue mi primera práctica de JavaScript.</p>
+        <div class="enlaces">
+          <a class="principal" href="areas-figuras/">Versión de clase</a>
+        </div>
+      </article>
+      <article class="practica">
+        <h3>Signos del Zodiaco</h3>
+        <p>Ficha de cada signo con su imagen, sus rasgos y su descripción, y el cálculo del signo por fecha.</p>
+        <div class="enlaces">
+          <a class="principal" href="zodiaco/">Versión de clase</a>
+          <a href="zodiaco/con-ia/">Con IA</a>
+        </div>
+      </article>
+      <article class="practica">
+        <h3>Calculadora de habilidad</h3>
+        <p>Media de puntuaciones por juego en una tabla, con un nivel según el resultado.</p>
+        <div class="enlaces">
+          <a class="principal" href="calculadora/">Versión de clase</a>
+          <a href="calculadora/con-ia/">Con IA</a>
+        </div>
+      </article>
+      <article class="practica">
+        <h3>Abre la caja fuerte</h3>
+        <p>Adivina una combinación en cinco intentos girando tres ruedas. La versión con IA es El Sello del Archimago.</p>
+        <div class="enlaces">
+          <a class="principal" href="caja-fuerte/">Versión de clase</a>
+          <a href="caja-fuerte/con-ia/">Con IA</a>
+        </div>
+      </article>
+    </div>
+
+    <footer>Miguel Ángel Herrera Serrano · 1.º de Desarrollo de Aplicaciones Web</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El cementerio - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+<style>
+/* La lápida es un botón sobre la imagen: se quita el aspecto de botón nativo para que solo se vea el marco de .zona */
+.lapida { padding: 0; background: transparent; font: inherit; cursor: help; }
+</style>
+</head>
+<body data-sonido="campana">
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>El cementerio</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<!-- Dos columnas: texto y opciones a la izquierda, imagen fija a la derecha -->
+<div class="dos-columnas">
+<div class="escena">
+<img class="escena-img" src="img/04-cementerio.webp" alt="Cementerio cubierto de niebla con tumbas, un cobertizo, la ventana iluminada de una cocina, un mausoleo de piedra y una lápida con musgo en el centro">
+<!-- Posición de la lápida (ajustada a la imagen real) -->
+<button type="button" class="zona lapida" id="lapida" aria-label="Lápida apartada: Vladislav, 1431 a 1476" style="left:33.5%;top:42%;width:16.5%;height:39%"><span class="zona-texto">VLADISLAV · 1431–1476</span></button>
+</div>
+<div class="columna-texto">
+<!-- Texto de la escena -->
+<p>Caes entre tumbas cubiertas de niebla. Un cobertizo de herramientas, la ventana iluminada de una cocina y un mausoleo de piedra con la puerta entreabierta rodean el cementerio. Una lápida cubierta de musgo, separada de las demás, parece esconder algo.</p>
+<!-- Opciones: elecciones que llevan a otras escenas -->
+<ul class="opciones">
+<li><a class="opcion" href="09-cobertizo.html">Entrar en el cobertizo</a></li>
+<li><a class="opcion" href="final-mausoleo.html">Entrar en el mausoleo</a></li>
+<li><a class="opcion" href="10-cocina.html">Acercarte a la ventana de la cocina</a></li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// La primera vez que se descubre la inscripción de la lápida (ratón, teclado o toque) se apunta en el bloc
+const lapida = document.getElementById("lapida");
+["mouseenter", "focus", "click"].forEach(function (nombreEvento) {
+  lapida.addEventListener(nombreEvento, function () { Juego.anotar("nota-lapida"); });
+});
+</script>
+</body>
+</html>

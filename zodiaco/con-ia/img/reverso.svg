@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 460" width="300" height="460">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2a7a"/><stop offset="1" stop-color="#120a3a"/></linearGradient></defs>
+<rect width="300" height="460" rx="18" fill="url(#bg)"/>
+<circle cx="200" cy="413" r="0.7" fill="#fff" opacity="0.6"/>
+<circle cx="266" cy="399" r="1.2" fill="#fff" opacity="0.6"/>
+<circle cx="88" cy="349" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="158" cy="455" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="24" cy="277" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="18" cy="371" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="248" cy="397" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="122" cy="215" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="160" cy="453" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="62" cy="199" r="1.2" fill="#fff" opacity="0.6"/>
+<circle cx="100" cy="189" r="0.5" fill="#fff" opacity="0.6"/>
+<circle cx="162" cy="7" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="284" cy="421" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="114" cy="451" r="1.2" fill="#fff" opacity="0.6"/>
+<circle cx="8" cy="433" r="1.2" fill="#fff" opacity="0.6"/>
+<circle cx="178" cy="147" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="196" cy="249" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="278" cy="263" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="132" cy="1" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="162" cy="363" r="0.7" fill="#fff" opacity="0.6"/>
+<circle cx="32" cy="157" r="0.7" fill="#fff" opacity="0.6"/>
+<circle cx="130" cy="239" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="48" cy="13" r="0.5" fill="#fff" opacity="0.6"/>
+<circle cx="166" cy="419" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="124" cy="385" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="54" cy="335" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="216" cy="345" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="270" cy="251" r="0.7" fill="#fff" opacity="0.6"/>
+<circle cx="284" cy="117" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="206" cy="343" r="0.5" fill="#fff" opacity="0.6"/>
+<circle cx="188" cy="441" r="1.2" fill="#fff" opacity="0.6"/>
+<circle cx="130" cy="275" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="168" cy="453" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="34" cy="23" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="204" cy="437" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="90" cy="359" r="0.7" fill="#fff" opacity="0.6"/>
+<circle cx="292" cy="193" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="290" cy="3" r="0.7" fill="#fff" opacity="0.6"/>
+<circle cx="296" cy="21" r="1.2" fill="#fff" opacity="0.6"/>
+<circle cx="114" cy="411" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="280" cy="77" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="30" cy="19" r="0.5" fill="#fff" opacity="0.6"/>
+<circle cx="120" cy="293" r="0.7" fill="#fff" opacity="0.6"/>
+<circle cx="138" cy="351" r="0.7" fill="#fff" opacity="0.6"/>
+<circle cx="72" cy="361" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="214" cy="27" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="52" cy="277" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="238" cy="455" r="0.5" fill="#fff" opacity="0.6"/>
+<circle cx="256" cy="9" r="0.7" fill="#fff" opacity="0.6"/>
+<circle cx="194" cy="171" r="1.2" fill="#fff" opacity="0.6"/>
+<circle cx="144" cy="309" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="66" cy="27" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="220" cy="333" r="1.2" fill="#fff" opacity="0.6"/>
+<circle cx="254" cy="267" r="0.5" fill="#fff" opacity="0.6"/>
+<circle cx="172" cy="77" r="0.5" fill="#fff" opacity="0.6"/>
+<circle cx="58" cy="323" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="112" cy="261" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="182" cy="247" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="24" cy="185" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="266" cy="283" r="0.8" fill="#fff" opacity="0.6"/>
+<circle cx="280" cy="449" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="254" cy="55" r="0.7" fill="#fff" opacity="0.6"/>
+<circle cx="280" cy="341" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="194" cy="127" r="1.0" fill="#fff" opacity="0.6"/>
+<circle cx="136" cy="81" r="1.5" fill="#fff" opacity="0.6"/>
+<circle cx="182" cy="107" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="196" cy="413" r="0.5" fill="#fff" opacity="0.6"/>
+<circle cx="210" cy="63" r="0.7" fill="#fff" opacity="0.6"/>
+<circle cx="216" cy="405" r="1.3" fill="#fff" opacity="0.6"/>
+<circle cx="94" cy="19" r="0.5" fill="#fff" opacity="0.6"/>
+<rect x="10" y="10" width="280" height="440" rx="13" fill="none" stroke="#e8c872" stroke-width="2"/>
+<rect x="18" y="18" width="264" height="424" rx="9" fill="none" stroke="#e8c872" stroke-width="0.8" opacity="0.7"/>
+<g fill="none" stroke="#e8c872" stroke-width="1.2" transform="translate(150,230)">
+<circle r="110"/>
+<circle r="90"/>
+<circle r="55"/>
+<circle r="22"/>
+<line x1="22.0" y1="0.0" x2="110.0" y2="0.0"/>
+<line x1="19.1" y1="11.0" x2="95.3" y2="55.0"/>
+<line x1="11.0" y1="19.1" x2="55.0" y2="95.3"/>
+<line x1="0.0" y1="22.0" x2="0.0" y2="110.0"/>
+<line x1="-11.0" y1="19.1" x2="-55.0" y2="95.3"/>
+<line x1="-19.1" y1="11.0" x2="-95.3" y2="55.0"/>
+<line x1="-22.0" y1="0.0" x2="-110.0" y2="0.0"/>
+<line x1="-19.1" y1="-11.0" x2="-95.3" y2="-55.0"/>
+<line x1="-11.0" y1="-19.1" x2="-55.0" y2="-95.3"/>
+<line x1="-0.0" y1="-22.0" x2="-0.0" y2="-110.0"/>
+<line x1="11.0" y1="-19.1" x2="55.0" y2="-95.3"/>
+<line x1="19.1" y1="-11.0" x2="95.3" y2="-55.0"/>
+</g><g fill="#e8c872" transform="translate(150,230)">
+<circle cx="96.6" cy="25.9" r="4"/>
+<circle cx="70.7" cy="70.7" r="4"/>
+<circle cx="25.9" cy="96.6" r="4"/>
+<circle cx="-25.9" cy="96.6" r="4"/>
+<circle cx="-70.7" cy="70.7" r="4"/>
+<circle cx="-96.6" cy="25.9" r="4"/>
+<circle cx="-96.6" cy="-25.9" r="4"/>
+<circle cx="-70.7" cy="-70.7" r="4"/>
+<circle cx="-25.9" cy="-96.6" r="4"/>
+<circle cx="25.9" cy="-96.6" r="4"/>
+<circle cx="70.7" cy="-70.7" r="4"/>
+<circle cx="96.6" cy="-25.9" r="4"/>
+<polygon points="0.0,-20.0 3.1,-7.4 14.1,-14.1 7.4,-3.1 20.0,0.0 7.4,3.1 14.1,14.1 3.1,7.4 0.0,20.0 -3.1,7.4 -14.1,14.1 -7.4,3.1 -20.0,0.0 -7.4,-3.1 -14.1,-14.1 -3.1,-7.4"/>
+</g>
+<text x="150" y="60" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="6" fill="#e8c872">ZODÍACO</text>
+<text x="150" y="418" text-anchor="middle" font-family="Georgia, serif" font-size="11" letter-spacing="3" fill="#e8c872" opacity="0.8">TOCA PARA GIRAR</text>
+</svg>

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>El Reino del Piso 3ºF - Mapa sensible</title>
+
+    <style>
+        body {
+            background-color: #2b1d12;
+            color: #2b1d12;
+            font-family: Georgia, "Times New Roman", serif;
+            margin: 0;
+        }
+
+        header {
+            background-color: #7a1f1f;
+            color: #f3d98a;
+            text-align: center;
+            padding: 15px;
+            border-bottom: 4px solid #d9b45a;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header p {
+            margin: 5px 0 0 0;
+            font-style: italic;
+        }
+
+        #contenido {
+            width: 1300px;
+            margin: 20px auto;
+        }
+
+        #columnaMapa {
+            float: left;
+            width: 810px;
+        }
+
+        #columnaInfo {
+            float: left;
+            width: 450px;
+            margin-left: 20px;
+        }
+
+        .caja {
+            background-color: #f3e5c3;
+            border: 3px solid #5b3a1e;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        #mapa {
+            border: 3px solid #5b3a1e;
+        }
+
+        h2 {
+            color: #7a1f1f;
+            border-bottom: 2px solid #d9b45a;
+        }
+
+        h3 {
+            color: #5b3a1e;
+            background-color: #e6cf9e;
+            padding: 5px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th {
+            background-color: #5b3a1e;
+            color: #f3e5c3;
+        }
+
+        th,
+        td {
+            border: 1px solid #5b3a1e;
+            padding: 5px;
+        }
+
+        dt {
+            font-weight: bold;
+            color: #7a1f1f;
+            margin-top: 8px;
+        }
+
+        a {
+            color: #7a1f1f;
+        }
+
+        input {
+            width: 95%;
+            padding: 5px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            background-color: #7a1f1f;
+            color: #f3d98a;
+            padding: 8px 15px;
+            border: 2px solid #d9b45a;
+        }
+
+        #resultado {
+            background-color: #fff8e6;
+            border: 2px dashed #5b3a1e;
+            padding: 10px;
+            min-height: 20px;
+        }
+
+        footer {
+            clear: both;
+            text-align: center;
+            color: #e6cf9e;
+            padding: 15px;
+        }
+    </style>
+
+    <script>
+
+        function mostrar(zona, nombre) {
+
+            document.getElementById("bienvenida").style.display = "none";
+            document.getElementById("nevera").style.display = "none";
+            document.getElementById("montaña").style.display = "none";
+            document.getElementById("trono").style.display = "none";
+            document.getElementById("ojo").style.display = "none";
+            document.getElementById("moria").style.display = "none";
+
+
+            document.getElementById(zona).style.display = "block";
+
+            // El índice es el mismo para todas las zonas: solo cambian sus enlaces
+            document.getElementById("indice").style.display = "block";
+            document.getElementById("tituloIndice").innerHTML = nombre;
+            document.getElementById("enlace1").href = "#" + zona + "-cronicas";
+            document.getElementById("enlace2").href = "#" + zona + "-moradores";
+            document.getElementById("enlace3").href = "#" + zona + "-tesoros";
+
+            // Formulario: se pone el nombre de la zona y se borra la valoración anterior
+            document.getElementById("zonaSeleccionada").value = nombre;
+            document.getElementById("resultado").innerHTML = "";
+        }
+
+        // Rollover: cambia la imagen del mapa por la versión iluminada
+        function cambiarImagen(ruta) {
+            document.getElementById("mapa").src = ruta;
+        }
+
+        // Muestra la valoración escrita por el usuario
+        function mostrarValoracion() {
+            var zona = document.getElementById("zonaSeleccionada").value;
+            var texto = document.getElementById("valoracion").value;
+
+            if (zona == "") {
+                document.getElementById("resultado").innerHTML = "Primero debes elegir una región del mapa.";
+            } else {
+                document.getElementById("resultado").innerHTML = "<b>" + zona + "</b>: <i>" + texto + "</i>";
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <header>
+        <h1>El Reino del Piso 3ºF</h1>
+        <p>Crónicas, peligros y tesoros de las tierras compartidas</p>
+    </header>
+
+    <div id="contenido">
+
+        <!-- COLUMNA IZQUIERDA: MAPA Y FORMULARIO -->
+        <div id="columnaMapa">
+
+            <img id="mapa" src="img/mapa.png" alt="Mapa del Reino del Piso 3ºB" width="800" height="640"
+                usemap="#reino">
+
+            <map name="reino">
+                <area id="zonaNevera" shape="rect" coords="50,90,150,280" onclick="mostrar('nevera', 'Tierras Heladas')"
+                    onmouseover="cambiarImagen('img/mapa-nevera.png')" onmouseout="cambiarImagen('img/mapa.png')"
+                    alt="Tierras Heladas" title="Tierras Heladas">
+
+                <area id="zonamontaña" shape="poly" coords="190,290,225,220,250,170,270,135,292,170,318,220,350,290"
+                    href="javascript:mostrar('montaña', 'Montaña del Destino')"
+                    onmouseover="cambiarImagen('img/mapa-montaña.png')" onmouseout="cambiarImagen('img/mapa.png')"
+                    alt="Montaña del Destino" title="Montaña del Destino">
+
+                <area id="zonaTrono" shape="rect" coords="470,190,700,290"
+                    href="javascript:mostrar('trono', 'Trono de Hierro')"
+                    onmouseover="cambiarImagen('img/mapa-trono.png')" onmouseout="cambiarImagen('img/mapa.png')"
+                    alt="Trono de Hierro" title="Trono de Hierro">
+
+                <area id="zonaOjo" shape="circle" coords="440,375,35"
+                    href="javascript:mostrar('ojo', 'El Ojo que Todo lo Ve')"
+                    onmouseover="cambiarImagen('img/mapa-ojo.png')" onmouseout="cambiarImagen('img/mapa.png')"
+                    alt="El Ojo que Todo lo Ve" title="El Ojo que Todo lo Ve">
+
+                <area id="zonaMoria" shape="rect" coords="45,435,275,585"
+                    href="javascript:mostrar('moria', 'Cámaras de Moria')"
+                    onmouseover="cambiarImagen('img/mapa-moria.png')" onmouseout="cambiarImagen('img/mapa.png')"
+                    alt="Cámaras de Moria" title="Cámaras de Moria">
+            </map>
+
+            <!-- Formulario de valoración -->
+            <div class="caja">
+                <h2>Deja tu juicio ante el Consejo</h2>
+                <form>
+                    <label for="zonaSeleccionada">Región seleccionada:</label><br>
+                    <input type="text" id="zonaSeleccionada" readonly placeholder="Elige una región en el mapa"><br>
+
+                    <label for="valoracion">Tu valoración:</label><br>
+                    <input type="text" id="valoracion" placeholder="Escribe aquí lo que opinas de esta región"><br>
+
+                    <button type="button" onclick="mostrarValoracion()">Mostrar valoración</button>
+                </form>
+
+                <h3>Valoración del viajero</h3>
+                <div id="resultado"></div>
+            </div>
+
+        </div>
+
+        <!-- COLUMNA DERECHA: ÍNDICE E INFORMACIÓN -->
+        <div id="columnaInfo">
+
+            <!-- Índice: un único contenedor que se reutiliza para todas las zonas -->
+            <div id="indice" class="caja" style="display: none;">
+                <h2>Índice: <span id="tituloIndice"></span></h2>
+                <ul>
+                    <li><a id="enlace1" href="#">Crónicas del reino</a></li>
+                    <li><a id="enlace2" href="#">Moradores y amenazas</a></li>
+                    <li><a id="enlace3" href="#">Tesoros y botín</a></li>
+                </ul>
+            </div>
+
+            <!-- Contenedor de información -->
+            <div id="informacion" class="caja">
+
+                <!-- Mensaje inicial -->
+                <div id="bienvenida">
+                    <h2>Bienvenido, viajero</h2>
+                    <p>
+                        Has llegado al Reino del Piso 3ºF, tierra de cuatro habitantes, una sola ducha y un único mando
+                        a distancia.
+                        Pocos han cruzado su Puerta Negra y han vuelto para contarlo con la ropa limpia.
+                    </p>
+                    <p>
+                        Pulsa sobre cualquiera de las regiones del mapa para conocer sus crónicas, los peligros que la
+                        acechan y
+                        los tesoros que esconde. Y que los dioses antiguos y los nuevos te protejan.
+                    </p>
+                </div>
+
+                <!-- ========== ZONA 1: TIERRAS HELADAS ========== -->
+                <div id="nevera" style="display: none;">
+                    <h2>Tierras Heladas</h2>
+
+                    <h3 id="nevera-cronicas">Crónicas del reino</h3>
+                    <p>
+                        Antes de que existiera el reino, cuando los cuatro habitantes firmaron el Contrato de
+                        Arrendamiento,
+                        ya se alzaba en el rincón de la cocina un gran monolito blanco que zumbaba día y noche. Los
+                        antiguos lo
+                        llamaron <b>las Tierras Heladas</b>, y se dice que fue construido por los primeros inquilinos,
+                        de los
+                        que hoy solo queda un imán de una pizzería que cerró en 2019.
+                    </p>
+                    <p>
+                        El territorio está dividido en feudos: cada balda pertenece a un señor distinto, y la ley del
+                        reino es
+                        clara: <i>quien toma alimento de una balda ajena, paga con la vergüenza en el grupo de
+                            WhatsApp</i>.
+                        En lo más alto se encuentra el congelador, conocido como <b>Más allá del Muro</b>, una tierra
+                        donde el
+                        invierno nunca termina y a la que solo se viaja en busca de hielo o de pizzas de emergencia.
+                    </p>
+
+                    <h3 id="nevera-moradores">Moradores y amenazas</h3>
+                    <p>
+                        Los cartógrafos del reino han elaborado el siguiente censo de los feudos helados, actualizado
+                        tras la
+                        última inspección (y el último disgusto):
+                    </p>
+                    <table>
+                        <tr>
+                            <th>Feudo</th>
+                            <th>Señor</th>
+                            <th>Víveres</th>
+                            <th>Amenaza</th>
+                        </tr>
+                        <tr>
+                            <td>Más allá del Muro (congelador)</td>
+                            <td>Nadie lo reclama</td>
+                            <td>Táper de lentejas de 2023</td>
+                            <td>Extrema</td>
+                        </tr>
+                        <tr>
+                            <td>Balda alta</td>
+                            <td>Lady Marta</td>
+                            <td>Yogures contados uno a uno</td>
+                            <td>Media</td>
+                        </tr>
+                        <tr>
+                            <td>Balda central</td>
+                            <td>Sir Javi el que Nunca Friega</td>
+                            <td>Media cebolla solitaria</td>
+                            <td>Baja</td>
+                        </tr>
+                        <tr>
+                            <td>Balda baja</td>
+                            <td>Lord Pablo el Hambriento</td>
+                            <td>Embutido de la tierra natal</td>
+                            <td>Alta (lo vigila)</td>
+                        </tr>
+                        <tr>
+                            <td>Puerta</td>
+                            <td>Tierra de todos</td>
+                            <td>Salsas de origen desconocido</td>
+                            <td>Muy alta</td>
+                        </tr>
+                    </table>
+                    <p>
+                        La mayor amenaza son los <b>Caminantes Blancos</b>: alimentos olvidados que, con el paso de las
+                        lunas,
+                        han desarrollado vida propia. Su líder, el Rey de la Noche, es el táper de lentejas del
+                        congelador, que nadie
+                        se atreve a abrir porque nadie recuerda quién lo cocinó.
+                    </p>
+
+                    <h3 id="nevera-tesoros">Tesoros y botín</h3>
+                    <p>
+                        A pesar de sus peligros, las Tierras Heladas guardan los tesoros más codiciados del reino. El
+                        más
+                        legendario es la <b>Última Cerveza</b>, que según la profecía aparece al fondo de la balda baja
+                        justo
+                        cuando ya nadie la busca. También se habla de un queso curado traído desde las tierras del
+                        pueblo de
+                        Lord Pablo, protegido por una nota que dice "NO TOCAR. VA EN SERIO".
+                    </p>
+                    <p>
+                        Los viajeros más valientes que se aventuran Más allá del Muro pueden regresar con cubitos de
+                        hielo
+                        milenarios o con una pizza congelada, el arma definitiva contra el hambre de los domingos por la
+                        noche.
+                    </p>
+                </div>
+
+                <!-- ========== ZONA 2: MONTAÑA DEL DESTINO ========== -->
+                <div id="montaña" style="display: none;">
+                    <h2>Montaña del Destino</h2>
+
+                    <h3 id="montaña-cronicas">Crónicas del reino</h3>
+                    <p>
+                        En el corazón de la cocina se alza un volcán de vajilla que crece cada día. Los habitantes lo
+                        llaman
+                        <b>la Montaña del Destino</b>, porque todos saben que algún día alguien tendrá que enfrentarse a
+                        ella, y
+                        nadie quiere que ese alguien sea él.
+                    </p>
+                    <p>
+                        Las crónicas cuentan que todo empezó con un solo plato, dejado "en remojo" por Sir Javi una
+                        tarde de otoño.
+                        Sobre él se posó un vaso, después una sartén, después otro plato... Y así, capa a capa, como se
+                        forman las
+                        montañas en la Tierra Media, nació una cordillera de loza que hoy proyecta su sombra sobre toda
+                        la encimera.
+                    </p>
+
+                    <h3 id="montaña-moradores">Moradores y amenazas</h3>
+                    <p>
+                        En sus laderas habitan criaturas que ningún bestiario se atreve a describir: restos de
+                        macarrones fosilizados,
+                        islas de aceite flotantes y un tenedor que lleva tanto tiempo bajo el agua que ya se le
+                        considera un ser
+                        acuático. En la cima, una sartén con restos de huevo frito arde con el brillo rojizo de la lava.
+                    </p>
+                    <p>
+                        Para destruir la Montaña, los sabios del reino escribieron una antigua profecía que debe
+                        seguirse paso a paso,
+                        sin saltarse ninguno:
+                    </p>
+                    <ol>
+                        <li>Quien saque el primer plato quedará condenado a fregarlos todos. Elige bien tu momento.</li>
+                        <li>Llena la pila con agua tan caliente como el aliento de un dragón.</li>
+                        <li>Vierte el detergente sagrado, pero solo un chorrito: el bote es de Lady Marta.</li>
+                        <li>Empieza por los vasos, que son los más puros y los que menos sufren.</li>
+                        <li>Sigue por los platos, de arriba abajo, como quien desmonta una torre enemiga.</li>
+                        <li>Enfréntate a la sartén. Si es necesario, déjala en remojo y huye (así empezó todo).</li>
+                        <li>Deja la vajilla en el escurridor y anuncia tu hazaña en el grupo de WhatsApp para que los
+                            bardos la canten.</li>
+                    </ol>
+
+                    <h3 id="montaña-tesoros">Tesoros y botín</h3>
+                    <p>
+                        Quien consiga llegar al fondo de la Montaña encontrará tesoros perdidos hace semanas: la cuchara
+                        buena
+                        que todos daban por desaparecida, el táper con su tapa a juego (algo que solo ocurre una vez
+                        cada era) y,
+                        sobre todo, la libertad de poder usar la pila de nuevo.
+                    </p>
+                    <p>
+                        Pero el mayor botín no es material: quien friega la Montaña entera gana el derecho a decir
+                        <i>"yo fregué la última vez"</i> durante las siguientes tres semanas, el poder más temido de
+                        todo el reino.
+                    </p>
+                </div>
+
+                <!-- ========== ZONA 3: TRONO DE HIERRO ========== -->
+                <div id="trono" style="display: none;">
+                    <h2>Trono de Hierro</h2>
+
+                    <h3 id="trono-cronicas">Crónicas del reino</h3>
+                    <p>
+                        En el salón, frente al gran Palantír de 55 pulgadas, se alza el asiento más deseado del reino:
+                        un sofá de
+                        tres plazas que los habitantes llaman <b>el Trono de Hierro</b>. No por su dureza (es bastante
+                        cómodo), sino
+                        por las incontables batallas que se han librado para sentarse en él.
+                    </p>
+                    <p>
+                        Cuenta la leyenda que fue comprado de segunda mano a un señor de Wallapop que nunca quiso decir
+                        por qué lo
+                        vendía. Desde entonces, quien lo ocupa controla el Palantír, y quien controla el Palantír decide
+                        qué se ve
+                        en el reino. Como dicen los sabios: <i>"cuando juegas al juego del sofá, o ganas o te sientas en
+                            la silla
+                            de la cocina"</i>.
+                    </p>
+
+                    <h3 id="trono-moradores">Moradores y amenazas</h3>
+                    <p>
+                        Cuatro grandes Casas se disputan el Trono cada noche. Cada una tiene su lema, sus costumbres y
+                        sus
+                        estrategias para conquistar el mejor sitio:
+                    </p>
+                    <dl>
+                        <dt>Casa Netflix</dt>
+                        <dd>Lema: <i>"Se acerca el siguiente episodio"</i>. Liderada por Lady Marta, puede ocupar el
+                            Trono durante
+                            temporadas enteras sin moverse.</dd>
+
+                        <dt>Casa PlayStation</dt>
+                        <dd>Lema: <i>"Solo una partida más"</i>. Sir Javi y sus mandos inalámbricos atacan siempre de
+                            noche, cuando
+                            el resto del reino duerme.</dd>
+
+                        <dt>Casa Siesta</dt>
+                        <dd>Lema: <i>"El sofá no se comparte"</i>. Lord Pablo se tumba a lo largo de las tres plazas
+                            después de comer,
+                            dejando sin sitio a los demás.</dd>
+
+                        <dt>Casa Telediario</dt>
+                        <dd>Lema: <i>"Las noticias son oscuras y albergan horrores"</i>. Solo aparece a las tres de la
+                            tarde y a las
+                            nueve de la noche, pero nadie se atreve a discutirle.</dd>
+                    </dl>
+                    <p>
+                        La amenaza más peligrosa, sin embargo, se esconde entre los cojines: migas, monedas perdidas y
+                        algún
+                        calcetín desaparecido que nadie ha reclamado.
+                    </p>
+
+                    <h3 id="trono-tesoros">Tesoros y botín</h3>
+                    <p>
+                        El mayor tesoro del Trono de Hierro es <b>el Mando Único</b>, forjado en las fábricas de Oriente
+                        y capaz de
+                        dominar el Palantír, la barra de sonido y hasta el aire acondicionado. Sobre su carcasa, cuando
+                        se acerca al
+                        fuego del brasero, aparece una inscripción en letras antiguas:
+                        <i>"Un mando para gobernarlos a todos, un mando para encontrarlos, un mando para atraerlos a
+                            todos
+                            y atarlos en las tinieblas"</i>.
+                    </p>
+                    <img src="img/mando.png" alt="El Mando Único rodeado por su inscripción en llamas" width="300"
+                        height="367">
+                    <p>
+                        Muchos lo han buscado durante horas, levantando cojines y maldiciendo a sus compañeros. Casi
+                        siempre aparece
+                        en el mismo lugar: debajo de quien jura no tenerlo.
+                    </p>
+                </div>
+
+                <!-- ========== ZONA 4: EL OJO QUE TODO LO VE ========== -->
+                <div id="ojo" style="display: none;">
+                    <h2>El Ojo que Todo lo Ve</h2>
+
+                    <h3 id="ojo-cronicas">Crónicas del reino</h3>
+                    <p>
+                        En mitad del pasillo, sobre el Camino del Rey, vigila sin descanso <b>el Ojo que Todo lo Ve</b>.
+                        Los
+                        forasteros lo llaman "router", pero los habitantes saben que es mucho más: su luz ilumina las
+                        comunicaciones
+                        del reino y de él depende que lleguen los mensajes, las series y los apuntes del campus virtual.
+                    </p>
+                    <p>
+                        Fue instalado por un técnico venido de lejanas tierras que tardó tres semanas en llegar y quince
+                        minutos en
+                        marcharse. Desde entonces, el Ojo observa todo lo que ocurre en el piso, y se dice que conoce
+                        cada página
+                        visitada por cada habitante. Nadie quiere saber qué piensa de ellos.
+                    </p>
+
+                    <h3 id="ojo-moradores">Moradores y amenazas</h3>
+                    <p>
+                        El Ojo es caprichoso. Cuando su luz es verde, el reino vive en paz. Pero cuando se vuelve roja,
+                        cae la
+                        Oscuridad: las series se detienen, las partidas online se pierden y los trabajos no se entregan.
+                        En esos
+                        momentos, el pasillo se llena de habitantes desesperados que lo miran fijamente, como si así
+                        fuera a
+                        funcionar mejor.
+                    </p>
+                    <p>
+                        Su mayor enemigo es Sir Javi, que descarga juegos enormes en las horas de máxima actividad y
+                        deja al resto del
+                        reino con la velocidad de un mensajero a pie. También se sospecha que el vecino del 3ºC ha
+                        intentado varias
+                        veces adivinar la contraseña.
+                    </p>
+
+                    <h3 id="ojo-tesoros">Tesoros y botín</h3>
+                    <p>
+                        El tesoro más preciado del Ojo es su contraseña, escrita en runas casi ilegibles en una pegatina
+                        bajo
+                        su base. Para recuperar su favor cuando la Oscuridad cae, los magos del reino recopilaron estos
+                        hechizos:
+                    </p>
+                    <ul>
+                        <li><b>Reinicio Ancestral:</b> apagar el Ojo, contar hasta diez en voz baja y volver a
+                            encenderlo.</li>
+                        <li><b>Destierro del Descargador:</b> gritar el nombre de Sir Javi por el pasillo hasta que
+                            pause su descarga.</li>
+                        <li><b>Acercamiento del Peregrino:</b> llevar el portátil hasta el pasillo y trabajar sentado en
+                            el suelo.</li>
+                        <li><b>Invocación del Técnico:</b> llamar al servicio de atención al cliente y sobrevivir a la
+                            música de espera.</li>
+                        <li><b>Plegaria Final:</b> mirar fijamente la luz roja hasta que se vuelva verde por pura
+                            vergüenza.</li>
+                    </ul>
+                    <p>
+                        Quien domine estos hechizos será recompensado con el mayor de los botines: la conexión estable
+                        durante
+                        la entrega de una práctica a las 23:59.
+                    </p>
+                </div>
+
+                <!-- ========== ZONA 5: CÁMARAS DE MORIA ========== -->
+                <div id="moria" style="display: none;">
+                    <h2>Cámaras de Moria</h2>
+
+                    <h3 id="moria-cronicas">Crónicas del reino</h3>
+                    <p>
+                        Al fondo del pasillo, tras una puerta en la que alguien escribió <i>"Habla, amigo, y entra"</i>
+                        (la
+                        contraseña es "¿hay alguien?"), se encuentran <b>las Cámaras de Moria</b>: un reino subterráneo
+                        de azulejos
+                        grises, ecos misteriosos y una luz que parpadea desde hace dos cursos.
+                    </p>
+                    <p>
+                        Los antiguos cuentan que en sus mejores tiempos las Cámaras brillaban con el resplandor de la
+                        lejía y el
+                        olor de los ambientadores. Pero los habitantes cavaron demasiado hondo en la pereza y
+                        despertaron algo que
+                        dormía en las juntas de los azulejos. Desde entonces, nadie limpia el baño sin antes
+                        encomendarse a los dioses.
+                    </p>
+
+                    <h3 id="moria-moradores">Moradores y amenazas</h3>
+                    <p>
+                        En las profundidades de la bañera habita el <b>Guardián del Agua</b>, una criatura de pelos y
+                        jabón que
+                        atrapa a quien se acerca al desagüe. En el techo crece una mancha de humedad con forma de
+                        dragón, y bajo
+                        la cal del grifo se dice que duerme el temible <b>Balrog de la Cal</b>, contra el que ningún
+                        producto de
+                        limpieza ha podido hacer nada.
+                    </p>
+                    <p>
+                        Pero la amenaza más terrible es el agua caliente, que es limitada y se agota sin aviso. Para
+                        evitar
+                        guerras, el Consejo del reino estableció estos turnos sagrados:
+                    </p>
+                    <table>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Habitante</th>
+                            <th>Agua caliente restante</th>
+                        </tr>
+                        <tr>
+                            <td>07:00</td>
+                            <td>Lady Marta</td>
+                            <td>Abundante, como los ríos de Rivendel</td>
+                        </tr>
+                        <tr>
+                            <td>07:20</td>
+                            <td>Lord Pablo</td>
+                            <td>Templada, como un abrazo de despedida</td>
+                        </tr>
+                        <tr>
+                            <td>07:40</td>
+                            <td>Sir Javi</td>
+                            <td>Fría, como el corazón de un Lannister</td>
+                        </tr>
+                        <tr>
+                            <td>08:00</td>
+                            <td>El Bardo</td>
+                            <td>Más allá del Muro</td>
+                        </tr>
+                    </table>
+
+                    <h3 id="moria-tesoros">Tesoros y botín</h3>
+                    <p>
+                        Las Cámaras esconden riquezas que ningún enano soñó jamás: el último rollo de papel higiénico,
+                        guardado
+                        en un armario secreto para los tiempos de escasez; un champú de lujo que nadie admite haber
+                        comprado, pero que
+                        todos usan a escondidas; y el preciado desatascador, arma legendaria que solo se empuña en las
+                        horas más oscuras.
+                    </p>
+                    <p>
+                        El mayor de todos los tesoros es el <b>mithril del baño</b>: una toalla limpia, suave y recién
+                        tendida. Quien la encuentra debe usarla con respeto, porque nadie sabe cuándo volverá a verse
+                        otra igual.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Zodíaco</title>
+    <style>
+        body {
+            background-color: purple;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .caja {
+            background-color: #ffffff;
+            border: 2px solid #565c08;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            width: 600px;
+            max-width: 90%;
+        }
+
+        /* Las cajas vacías no se ven hasta que tengan contenido */
+        .caja:empty {
+            display: none;
+        }
+
+        input[type="button"] {
+            background-color: goldenrod;
+            color: black;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 14px;
+            cursor: pointer;
+        }
+
+        input[type="button"]:hover {
+            background-color: #34527d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <script type="text/javascript">
+        // ---------- DATOS (no aparecen en la página) ----------
+        var ruta = "img/Signos_del_zodiaco_individuales/";
+
+        var signos = {
+            aries: {
+                nombre: "ARIES",
+                imagen: "Aries.png",
+                caracteristicas: `Impulsivo, enérgico, pionero y líder natural. Va de frente a todo y le cuesta concebir la paciencia como una virtud.`,
+                rasgo: `Su capacidad para iniciar proyectos con entusiasmo desbordante y abandonarlos a la mitad cuando se aburre.`,
+                descripcion: `Aries no planifica el futuro; acelera y ya verá con qué se estrella en la siguiente curva. Su lema es: "Piénsalo después, actúa ahora (o mejor dicho, ayer)".`
+            },
+            tauro: {
+                nombre: "TAURO",
+                imagen: "Tauro.png",
+                caracteristicas: `Terco, paciente, amante de la estabilidad y con una relación muy íntima y personal con la comida y el sofá.`,
+                rasgo: `Su resistencia titánica al cambio. Mover a un Tauro de su rutina requiere poco menos que una excavadora.`,
+                descripcion: `Si a un Tauro le quitas la siesta o le tocas el plato de comida, prepárate para presenciar una furia digna de una deidad mitológica. Su casa es su búnker antibombas emocional.`
+            },
+            geminis: {
+                nombre: "GÉMINIS",
+                imagen: "Géminis.png",
+                caracteristicas: `Versátil, curioso, comunicativo y con una agilidad mental envidiable. Siempre está procesando mil estímulos a la vez.`,
+                rasgo: `Su dualidad constante. Es capaz de debatir sobre física cuántica y sobre cotilleos de la televisión en el mismo minuto.`,
+                descripcion: `Tiene tantas personalidades en una sola cabeza que a veces discute consigo mismo y pierde la discusión. Su batería social es un misterio de la física moderna.`
+            },
+            cancer: {
+                nombre: "CÁNCER",
+                imagen: "Cancer.png",
+                caracteristicas: `Emotivo, protector, intuitivo y extremadamente casero. Su caparazón duro esconde una sensibilidad a flor de piel.`,
+                rasgo: `Su memoria enciclopédica para los agravios del pasado; puede recordarte un comentario desafortunado que hiciste en 2012 con pelos y señales.`,
+                descripcion: `Vive en una montaña rusa emocional constante. Puede pasar de la alegría absoluta al llanto dramático porque se le ha quemado la tostada, y todo en cuestión de tres segundos.`
+            },
+            leo: {
+                nombre: "LEO",
+                imagen: "Leo.png",
+                caracteristicas: `Carismático, generoso, seguro de sí mismo y con una necesidad innata de ser el centro de atención.`,
+                rasgo: `Su brillo natural y un orgullo que a menudo roza el heroísmo épico.`,
+                descripcion: `Si entras a una habitación y hay un espejo, Leo competirá con él para ver quién acapara más miradas. Su ego necesita un código postal propio para registrarse.`
+            },
+            virgo: {
+                nombre: "VIRGO",
+                imagen: "Virgo.png",
+                caracteristicas: `Analítico, perfeccionista, metódico y con una vocación de servicio inquebrantable hacia la organización ajena.`,
+                rasgo: `Su radar infalible para detectar el caos, el desorden o un error ortográfico a tres kilómetros de distancia.`,
+                descripcion: `Virgo no se relaja; descansa planificando la lista de tareas del día siguiente con rotuladores de colores. Su idea de la diversión es corregir las faltas de ortografía de los carteles de la calle.`
+            },
+            libra: {
+                nombre: "LIBRA",
+                imagen: "Libra.png",
+                caracteristicas: `Diplomático, estético, encantador y eternamente enamorado de la idea del equilibrio y la justicia.`,
+                rasgo: `Su incapacidad crónica para tomar decisiones rápidas, por insignificantes que sean.`,
+                descripcion: `Pon a un Libra a elegir entre dos sabores de helado y envejecerá en el mostrador intentando sopesar los pros y los contras cósmicos de cada opción. Su mayor defecto es querer caerle bien a todo el mundo.`
+            },
+            escorpio: {
+                nombre: "ESCORPIO",
+                imagen: "Escorpio.png",
+                caracteristicas: `Intenso, apasionado, perceptivo y con un magnetismo oscuro e impenetrable.`,
+                rasgo: `Su radar para la mentira y una capacidad de rencor que sobrevive a generaciones enteras.`,
+                descripcion: `Escorpio no olvida ni perdona; archiva la información en un disco duro mental a la espera de que el karma o sus propias manos hagan justicia. Si le miras raro, ya está redactando tu testamento mental.`
+            },
+            sagitario: {
+                nombre: "SAGITARIO",
+                imagen: "Sagitario.png",
+                caracteristicas: `Optimista, aventurero, filósofo y alérgico a cualquier forma de atadura o aburrimiento.`,
+                rasgo: `Su sinceridad brutal y desarmante; dice lo que piensa antes de que su cerebro tenga la oportunidad de censurarlo.`,
+                descripcion: `Sagitario tiene una brújula rota pero una fe ciega en que el universo proveerá. Su concepto de "llegar tarde" es una filosofía de vida donde el tiempo es una sugerencia decorativa.`
+            },
+            capricornio: {
+                nombre: "CAPRICORNIO",
+                imagen: "Capricornio.png",
+                caracteristicas: `Ambicioso, disciplinado, pragmático y con una ética de trabajo que roza la adicción laboral.`,
+                rasgo: `Su madurez precoz; parece que nacieron sabiendo cotizar a la seguridad social y pagar impuestos.`,
+                descripcion: `Para Capricornio, las vacaciones son un error de cálculo matemático y la diversión debe programarse en el calendario con tres meses de antelación. Su terapia es ver una hoja de Excel bien cuadrada.`
+            },
+            acuario: {
+                nombre: "ACUARIO",
+                imagen: "Acuario.png",
+                caracteristicas: `Original, independiente, visionario y con una marcada tendencia a vivir en el año 3000.`,
+                rasgo: `Su distancia emocional; prefiere salvar a la humanidad en abstracto antes que aguantar una charla de ascensor con un vecino.`,
+                descripcion: `Acuario es ese amigo que te contesta a los tres días con una teoría filosófica sobre el colapso del universo, ignorando por completo el meme gracioso que le enviaste. Vive en su propia galaxia mental.`
+            },
+            piscis: {
+                nombre: "PISCIS",
+                imagen: "Piscis.png",
+                caracteristicas: `Soñador, empático, artístico y con un pie en la realidad y tres en el plano astral.`,
+                rasgo: `Su tendencia a absorber las penas del mundo entero como si fueran una esponja emocional.`,
+                descripcion: `Piscis pierde las llaves, el móvil y el hilo de la realidad en cuestión de segundos. Su superpoder es desconectar del mundo real tan fuerte que, si le hablas, te responde desde Narnia.`
+            }
+        };
+
+        // Signo que se está mostrando ahora mismo (para el botón de compatibilidades)
+        var signo_actual = "";
+
+        // ---------- FUNCIONES AUXILIARES ----------
+
+        // Pasa a minúsculas, quita espacios y quita tildes ("Géminis " -> "geminis")
+        function normalizar(texto) {
+            return texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        // PRIMER SWITCH: devuelve los datos del signo o null si no existe
+        function buscar_signo(clave) {
+            var datos = null;
+            switch (clave) {
+                case "aries": datos = signos.aries; break;
+                case "tauro": datos = signos.tauro; break;
+                case "geminis": datos = signos.geminis; break;
+                case "cancer": datos = signos.cancer; break;
+                case "leo": datos = signos.leo; break;
+                case "virgo": datos = signos.virgo; break;
+                case "libra": datos = signos.libra; break;
+                case "escorpio": datos = signos.escorpio; break;
+                case "sagitario": datos = signos.sagitario; break;
+                case "capricornio": datos = signos.capricornio; break;
+                case "acuario": datos = signos.acuario; break;
+                case "piscis": datos = signos.piscis; break;
+                default: datos = null; break;
+            }
+            return datos;
+        }
+
+        // SEGUNDO SWITCH: devuelve las claves de los dos signos más compatibles
+        function buscar_compatibles(clave) {
+            var compatibles = [];
+            switch (clave) {
+                case "aries": compatibles = ["leo", "sagitario"]; break;
+                case "tauro": compatibles = ["virgo", "capricornio"]; break;
+                case "geminis": compatibles = ["libra", "acuario"]; break;
+                case "cancer": compatibles = ["escorpio", "piscis"]; break;
+                case "leo": compatibles = ["aries", "sagitario"]; break;
+                case "virgo": compatibles = ["tauro", "capricornio"]; break;
+                case "libra": compatibles = ["geminis", "acuario"]; break;
+                case "escorpio": compatibles = ["cancer", "piscis"]; break;
+                case "sagitario": compatibles = ["aries", "leo"]; break;
+                case "capricornio": compatibles = ["tauro", "virgo"]; break;
+                case "acuario": compatibles = ["geminis", "libra"]; break;
+                case "piscis": compatibles = ["cancer", "escorpio"]; break;
+            }
+            return compatibles;
+        }
+
+        // Convierte el mes escrito (número o texto) en un número del 1 al 12.
+        // Si no se entiende, devuelve 0.
+        function convertir_mes(texto) {
+            var t = normalizar(texto);
+
+            if (t === "") {
+                return 0;
+            }
+            if (!isNaN(t)) {
+                return Number(t);
+            }
+
+            switch (t) {
+                case "enero": return 1;
+                case "febrero": return 2;
+                case "marzo": return 3;
+                case "abril": return 4;
+                case "mayo": return 5;
+                case "junio": return 6;
+                case "julio": return 7;
+                case "agosto": return 8;
+                case "septiembre": return 9;
+                case "octubre": return 10;
+                case "noviembre": return 11;
+                case "diciembre": return 12;
+                default: return 0;
+            }
+        }
+
+        // Con if / else if, devuelve la clave del signo para un día y mes (sin usar Date)
+        function signo_por_fecha(dia, mes) {
+            var clave = "";
+
+            if (mes === 1) {
+                if (dia <= 19) { clave = "capricornio"; }
+                else { clave = "acuario"; }
+            } else if (mes === 2) {
+                if (dia <= 18) { clave = "acuario"; }
+                else { clave = "piscis"; }
+            } else if (mes === 3) {
+                if (dia <= 20) { clave = "piscis"; }
+                else { clave = "aries"; }
+            } else if (mes === 4) {
+                if (dia <= 19) { clave = "aries"; }
+                else { clave = "tauro"; }
+            } else if (mes === 5) {
+                if (dia <= 20) { clave = "tauro"; }
+                else { clave = "geminis"; }
+            } else if (mes === 6) {
+                if (dia <= 20) { clave = "geminis"; }
+                else { clave = "cancer"; }
+            } else if (mes === 7) {
+                if (dia <= 22) { clave = "cancer"; }
+                else { clave = "leo"; }
+            } else if (mes === 8) {
+                if (dia <= 22) { clave = "leo"; }
+                else { clave = "virgo"; }
+            } else if (mes === 9) {
+                if (dia <= 22) { clave = "virgo"; }
+                else { clave = "libra"; }
+            } else if (mes === 10) {
+                if (dia <= 22) { clave = "libra"; }
+                else { clave = "escorpio"; }
+            } else if (mes === 11) {
+                if (dia <= 21) { clave = "escorpio"; }
+                else { clave = "sagitario"; }
+            } else if (mes === 12) {
+                if (dia <= 21) { clave = "sagitario"; }
+                else { clave = "capricornio"; }
+            }
+
+            return clave;
+        }
+
+        // Muestra un mensaje de error con imagen y oculta el botón de compatibilidades
+        function mostrar_error(mensaje) {
+            signo_actual = "";
+            document.getElementById("btn_compat").hidden = true;
+            document.getElementById("cont_compatibilidad").innerHTML = "";
+            document.getElementById("cont_informacion").innerHTML = `
+                <div>
+                    <p>Error: ${mensaje}</p>
+                    <p><img style="width: 150px;" src="img/error.png" alt="Error" title="Error"></p>
+                </div>`;
+        }
+
+        // Muestra la información de un signo (la usan los dos botones de cálculo)
+        function mostrar_signo(clave) {
+            var datos = buscar_signo(clave);
+
+            if (datos === null) {
+                mostrar_error("el signo introducido no existe. Escríbalo en minúsculas (por ejemplo: aries).");
+                return;
+            }
+
+            // Al cambiar de signo, se borra la compatibilidad anterior
+            document.getElementById("cont_compatibilidad").innerHTML = "";
+
+            signo_actual = clave;
+            document.getElementById("cont_informacion").innerHTML = `
+                <div><strong>${datos.nombre}</strong>
+                <p><img style="width: 150px;" src="${ruta}${datos.imagen}" alt="${datos.nombre}" title="${datos.nombre}"></p>
+                <p>Características principales: ${datos.caracteristicas}</p>
+                <p>Rasgo destacado: ${datos.rasgo}</p>
+                <p>${datos.descripcion}</p>
+                </div>`;
+
+            // Ahora que hay un signo mostrado, aparece el botón
+            document.getElementById("btn_compat").hidden = false;
+        }
+
+        // ---------- FUNCIONES DE LOS BOTONES ----------
+
+        // Botón "Información": signo escrito a mano
+        function info_signo() {
+            var clave = normalizar(document.getElementById("signo").value);
+            mostrar_signo(clave);
+        }
+
+        // Botón "Calcular signo": signo a partir de día y mes
+        function calcular_signo() {
+            var dia = Number(document.getElementById("dia").value);
+            var mes = convertir_mes(document.getElementById("mes").value);
+
+            if (document.getElementById("dia").value.trim() === "" || !Number.isInteger(dia) || dia < 1 || dia > 31) {
+                mostrar_error("el día debe ser un número entero entre 1 y 31.");
+                return;
+            }
+            if (!Number.isInteger(mes) || mes < 1 || mes > 12) {
+                mostrar_error("el mes debe ser un número del 1 al 12 o su nombre (por ejemplo: marzo).");
+                return;
+            }
+
+            var clave = signo_por_fecha(dia, mes);
+            mostrar_signo(clave);
+        }
+
+        // Botón "Ver compatibilidades"
+        function ver_compatibilidades() {
+            var compatibles = buscar_compatibles(signo_actual);
+            var html = "<div><strong>Signos más compatibles con " + signos[signo_actual].nombre + "</strong>";
+
+            for (var i = 0; i < compatibles.length; i++) {
+                var s = signos[compatibles[i]];
+                html += `
+                    <p><img style="width: 150px;" src="${ruta}${s.imagen}" alt="${s.nombre}" title="${s.nombre}"></p>
+                    <p><strong>${s.nombre}</strong>: ${s.caracteristicas}</p>`;
+            }
+
+            html += "</div>";
+            document.getElementById("cont_compatibilidad").innerHTML = html;
+        }
+    </script>
+
+    <h1>SIGNOS DEL ZODIACO</h1>
+
+    <div class="caja">
+        Elija su signo <input id="signo" type="text" placeholder="Su signo en minúsculas">
+        <input type="button" value="Información" onclick="info_signo()">
+    </div>
+
+    <div class="caja">
+        O calcule su signo con su fecha de nacimiento:<br><br>
+        Día <input id="dia" type="text" size="3" placeholder="Ej: 15">
+        Mes <input id="mes" type="text" size="10" placeholder="Número o nombre">
+        <input type="button" value="Calcular signo" onclick="calcular_signo()">
+    </div>
+
+    <div>
+        <input type="button" id="btn_compat" value="Ver compatibilidades" onclick="ver_compatibilidades()" hidden>
+    </div>
+
+    <div id="cont_informacion" class="caja"></div>
+    <div id="cont_compatibilidad" class="caja"></div>
+
+</body>
+
+</html>

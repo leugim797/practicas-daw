@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de habilidad en videojuegos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Paleta de DESIGN.md; color-scheme hace que los controles nativos salgan oscuros. */
+    :root {
+      color-scheme: dark;
+      --fondo: #15110d; --panel: #211a13; --borde: #4a3a28; --oro: #f2c46d; --texto: #efe6d6;
+      --secundario: #a8998a; --verde: #86efac; --amarillo: #fde047; --rojo: #fca5a5; --recuadro: #2c2318;
+      --apagado: #8a7c6c; --borde-control: #8a7c6c; --borde-peligro: #b86b6b; --realce: #3a2b14;
+      --ventana: #251b10; --oro-hover: #ffd98f;
+    }
+
+    /* Base y tipografía. */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Sin !important, cualquier regla con display volvería a mostrar lo oculto. */
+    [hidden] { display: none !important; }
+    body { background: var(--fondo); color: var(--texto); font: 400 14px/1.5 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+    h1, h2 { font-family: 'Cinzel', serif; font-weight: 700; line-height: 1.2; }
+    h1 { font-size: 22px; color: var(--oro); flex: 1 1 420px; }
+    h2 { font-size: 18px; margin-bottom: 16px; }
+    ul { list-style: none; }
+    :focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+    .texto-secundario { color: var(--secundario); }
+    .texto-oro { color: var(--oro); }
+    .texto-13 { font-size: 13px; }
+    .texto-12 { font-size: 12px; }
+
+    /* Estructura: tres columnas en escritorio. */
+    .marco { max-width: 1280px; margin: 0 auto; padding: 32px; }
+    header { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .sin-guardado { color: var(--amarillo); }
+    .columnas { display: grid; grid-template-columns: 360px minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+    .columna-central { min-width: 0; }
+    .panel { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 20px; min-width: 0; }
+    .panel + .panel { margin-top: 20px; }
+
+    /* Botones: el desactivado va al final para ganar a las variantes. */
+    button, input, select { font: inherit; color: var(--texto); }
+    .boton { min-height: 52px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--borde-control); background: transparent; font-weight: 700; line-height: 1.3; cursor: pointer; }
+    .boton small { display: block; font-size: 12px; font-weight: 400; color: var(--secundario); }
+    .boton-pequeno { min-height: 44px; font-weight: 600; font-size: 13px; }
+    .boton:hover { background: var(--recuadro); border-color: var(--oro); }
+    .boton-principal, .selector-vista .boton[aria-pressed="true"] { background: var(--oro); border-color: var(--oro); color: var(--fondo); }
+    .boton-principal small { color: var(--fondo); }
+    .boton-principal:hover { background: var(--oro-hover); }
+    .boton-peligro, .boton-peligro small { color: var(--rojo); }
+    .boton-peligro { border-color: var(--borde-peligro); }
+    .boton-peligro:hover { border-color: var(--rojo); }
+    .boton:disabled { background: transparent; border: 1px dashed var(--borde-control); color: var(--secundario); cursor: not-allowed; }
+    .boton:disabled small { color: var(--secundario); }
+
+    /* Imágenes: el borde dorado y la inicial solo aparecen en el respaldo (clase "respaldo"). */
+    .imagen { flex: none; width: 56px; height: 56px; border-radius: 8px; background: var(--recuadro); border: 1px solid transparent; color: var(--oro); display: grid; place-items: center; font: 700 22px 'Cinzel', serif; overflow: hidden; }
+    .imagen img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .imagen.respaldo { border-color: var(--oro); }
+    .imagen-72 { width: 72px; height: 72px; font-size: 28px; }
+    .imagen-96 { width: 96px; height: 96px; font-size: 36px; }
+    .imagen-120 { width: 120px; height: 120px; font-size: 44px; }
+    .imagen-160 { width: 160px; height: 160px; font-size: 56px; }
+
+    /* Personaje: identidad, experiencia, radar y resultados. */
+    .con-imagen { display: flex; gap: 12px; align-items: center; }
+    .datos-imagen { flex: 1; min-width: 0; }
+    .nombre-personaje { max-width: 100%; min-height: 44px; background: none; border: 0; border-radius: 8px; text-align: left; cursor: pointer; font: 700 22px/1.2 'Cinzel', serif; overflow-wrap: anywhere; }
+    .entre { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cabecera-xp { margin-top: 16px; }
+    .barra-xp { height: 10px; border-radius: 999px; background: var(--realce); margin-top: 4px; }
+    .relleno-xp { display: block; width: 0; height: 100%; border-radius: 999px; background: var(--oro); }
+    .radar { display: block; width: 100%; max-width: 340px; margin: 12px auto; font-size: 12px; }
+    .radar text { fill: var(--texto); text-anchor: middle; }
+    .radar-anillo { fill: none; stroke: var(--borde); }
+    .radar-poligono { fill: var(--oro); fill-opacity: .3; stroke: var(--oro); stroke-width: 2; }
+    /* El rectángulo invisible agranda la zona del puntero y dibuja el foco, que en SVG el outline no asegura. */
+    .radar-vertice { cursor: help; outline: none; }
+    .radar-vertice rect { fill: transparent; }
+    .radar-vertice:focus-visible rect { stroke: var(--oro); stroke-width: 2; }
+    .resultados { background: var(--recuadro); border-radius: 8px; padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .cifra { display: block; font: 700 22px 'Cinzel', serif; }
+    .ancho-total { grid-column: 1 / -1; }
+    .etiqueta-dato { display: block; font-size: 12px; color: var(--secundario); }
+    .frase-rango { display: block; font-size: 13px; }
+
+    /* Formulario de misión y sus errores. */
+    .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .campo { min-width: 0; }
+    label { display: block; font-size: 13px; color: var(--secundario); margin-bottom: 4px; }
+    input:not([type="range"]), select { width: 100%; height: 44px; padding: 0 12px; background: var(--fondo); border: 1px solid var(--borde-control); border-radius: 8px; font-size: 16px; }
+    /* Menos relleno: en móvil el desplegable es estrecho y cortaba su primera opción. */
+    select { padding: 0 4px; }
+    input[type="range"] { display: block; width: 100%; height: 24px; margin-top: 4px; accent-color: var(--oro); }
+    .campo.con-error input:not([type="range"]), .campo.con-error select { border: 2px solid var(--rojo); }
+    .mensaje-error { color: var(--rojo); font-size: 13px; margin-top: 4px; }
+    .mensaje-error:empty { margin-top: 0; }
+    .botones-mision { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Vista pergamino: tarjetas; "resaltada" señala el duplicado. */
+    .selector-vista { display: flex; flex-wrap: wrap; gap: 8px; }
+    .entre h2 { margin: 0; }
+    .tarjeta-mision { display: flex; gap: 12px; align-items: center; background: var(--recuadro); border: 1px solid var(--recuadro); border-radius: 8px; padding: 8px 12px 8px 8px; margin-top: 8px; }
+    .tarjeta-mision.resaltada { border-color: var(--oro); }
+    .datos-mision { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .etiqueta-genero { display: inline-block; background: var(--panel); border-radius: 999px; padding: 0 10px; font-size: 12px; margin-right: 8px; }
+    .nota { font-size: 22px; font-weight: 700; }
+    .nota-verde { color: var(--verde); }
+    .nota-amarilla { color: var(--amarillo); }
+    .nota-roja { color: var(--rojo); }
+    .texto-vacio { margin-top: 16px; color: var(--secundario); }
+
+    /* Vista tabla con su fila de resumen. */
+    .contenedor-tabla { margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--borde); }
+    th { font-size: 12px; color: var(--secundario); overflow-wrap: break-word; }
+    td { overflow-wrap: anywhere; }
+    th:first-child { width: 64px; }
+    .fila-resumen .resumen { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+    tr.resaltada { outline: 1px solid var(--oro); outline-offset: -1px; }
+
+    /* Avisos: la región no tapa los clics; cada aviso se apila sobre el borde inferior. */
+    .avisos { position: fixed; right: 16px; bottom: 16px; width: min(340px, calc(100% - 32px)); display: grid; gap: 8px; pointer-events: none; z-index: 10; }
+    .aviso { background: var(--ventana); border: 1px solid var(--oro); border-radius: 8px; padding: 12px; overflow-wrap: anywhere; }
+
+    /* Ventanas: sin "display", para que el dialog cerrado siga oculto; margin la vuelve a centrar. */
+    .ventana { margin: auto; width: calc(100% - 24px); max-width: 600px; max-height: calc(100dvh - 24px); overflow: auto; padding: 24px; background: var(--ventana); color: var(--texto); border: 1px solid var(--borde-control); border-radius: 12px; text-align: center; overflow-wrap: anywhere; }
+    .ventana::backdrop { background: rgba(10, 7, 5, .85); }
+    .botones-ventana { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .botones-ventana .boton { padding: 0 28px; }
+    .campo-bienvenida { text-align: left; margin-bottom: 16px; }
+    #botonEmpezar { padding: 0 28px; }
+
+    /* Logros: bloqueado y desbloqueado se distinguen por borde y fondo, no solo por color. */
+    .logros { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .logro { min-width: 0; min-height: 88px; padding: 10px 4px; border: 1px dashed var(--borde-control); border-radius: 8px; background: none; color: var(--secundario); font-size: 13px; font-weight: 600; display: grid; justify-items: center; align-content: center; gap: 6px; overflow-wrap: anywhere; }
+    .logro svg { width: 28px; height: 28px; fill: none; stroke: var(--apagado); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .5; }
+    .logro.desbloqueado { background: var(--realce); border: 1px solid var(--oro); color: var(--oro); }
+    .logro.desbloqueado svg { stroke: var(--oro); opacity: 1; }
+    .logro.iluminado { box-shadow: 0 0 20px 4px rgba(242, 196, 109, .6); }
+
+    /* Subida de nivel: el único gesto llamativo, con borde y halo dorados. */
+    .ventana-nivel { border: 2px solid var(--oro); box-shadow: 0 0 60px rgba(242, 196, 109, .25); }
+    .ventana-nivel h2 { font-size: 44px; color: var(--oro); margin: 4px 0; }
+    .mayusculas { letter-spacing: .18em; text-transform: uppercase; font-size: 12px; color: var(--secundario); }
+    .niveles { font: 700 40px 'Cinzel', serif; color: var(--secundario); }
+    .niveles .flecha { color: var(--oro); margin: 0 16px; }
+    .niveles b { font-size: 64px; color: var(--texto); }
+    .puntos-subida { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .puntos-subida li { background: var(--recuadro); border-radius: 8px; padding: 8px 12px; }
+    .puntos-subida b { color: var(--verde); }
+    .premio { border: 1px dashed var(--oro); border-radius: 8px; padding: 8px; margin: 12px 0; }
+    .nombre-premio { font: 700 18px 'Cinzel', serif; color: var(--oro); }
+    .cambio-clase { margin-top: 12px; }
+    .cambio-clase .imagen { margin: 0 auto 8px; }
+    .boton-continuar { margin-top: 16px; padding: 0 28px; }
+    .iconos { position: absolute; }
+    .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    /* Tooltip común del radar y los logros: app lo coloca sin que se salga de la pantalla. */
+    .ayuda-flotante { position: absolute; z-index: 11; width: max-content; max-width: min(280px, calc(100% - 16px)); background: var(--ventana); border: 1px solid var(--oro); border-radius: 8px; padding: 8px 12px; font-size: 13px; overflow-wrap: anywhere; }
+    .ayuda-flotante p:first-child { color: var(--oro); font-weight: 700; }
+    /* Las misiones tienen ficha; el foco de la fila va hacia dentro para que no se recorte. */
+    .tarjeta-mision, tbody tr[tabindex] { cursor: help; }
+    tbody tr:focus-visible { outline-offset: -2px; }
+
+    /* Destello del código secreto: un parpadeo suave que deja pasar los clics. */
+    .destello { position: fixed; inset: 0; z-index: 20; pointer-events: none; background: var(--oro); opacity: 0; animation: destello .9s ease-in-out; }
+    @keyframes destello { 50% { opacity: .35; } }
+
+    /* Confeti y copia de la misión deshecha: adornos que flotan sin tapar los clics. */
+    .confeti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .fantasma { position: absolute; z-index: 5; margin: 0; pointer-events: none; background: var(--recuadro); }
+
+    /* Pantallas estrechas: una columna y, en las mínimas, también el formulario. */
+    @media (max-width: 1099px) {
+      .columnas { grid-template-columns: minmax(0, 600px); justify-content: center; }
+      .marco { padding: 16px 12px; }
+      .panel { padding: 16px; }
+    }
+    @media (max-width: 599px) {
+      h1 { font-size: 20px; flex-basis: 100%; }
+      .avisos { right: 12px; bottom: 12px; width: calc(100% - 24px); }
+      .ventana { padding: 20px 12px; }
+      .ventana-nivel h2 { font-size: 30px; }
+    }
+    @media (max-width: 359px) {
+      .campos, .botones-mision { grid-template-columns: 1fr; }
+      .botones-mision .ancho-total { grid-column: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: .01s !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Iconos de los logros: se definen una vez y cada insignia los reutiliza con <use>. -->
+  <svg class="iconos" width="0" height="0" aria-hidden="true">
+    <symbol id="icono-primera-sangre" viewBox="0 0 24 24"><path d="M5 11a7 7 0 1 1 14 0c0 3-2 4-3 5v4H8v-4c-1-1-3-2-3-5zM9 11h.01M15 11h.01M12 17v3"/></symbol>
+    <symbol id="icono-coleccionista" viewBox="0 0 24 24"><path d="M3 11V9a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v11H3zM3 11h18M12 10v4"/></symbol>
+    <symbol id="icono-explorador" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM16 8l-2 6-6 2 2-6z"/></symbol>
+    <symbol id="icono-ingeniero" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></symbol>
+    <symbol id="icono-cazador" viewBox="0 0 24 24"><path d="M6 3c14 3 14 15 0 18zM3 12h18M18 9l3 3-3 3"/></symbol>
+    <symbol id="icono-cazador-noche" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/></symbol>
+    <symbol id="icono-masoquista" viewBox="0 0 24 24"><path d="M10 14l4-4M9 8l3-3a4 4 0 0 1 6 6l-3 3M15 16l-3 3a4 4 0 0 1-6-6l3-3"/></symbol>
+    <symbol id="icono-bicho-raro" viewBox="0 0 24 24"><path d="M3 6c6 2 12 2 18 0 0 9-4 14-9 14S3 15 3 6zM7 11h3M14 11h3"/></symbol>
+    <symbol id="icono-perfeccionista" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+    <symbol id="icono-leyenda" viewBox="0 0 24 24"><path d="M3 7l5 4 4-7 4 7 5-4-2 12H5z"/></symbol>
+    <symbol id="icono-equilibrado" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M4 7h16M6 7l-3 7h6zM18 7l-3 7h6z"/></symbol>
+    <symbol id="icono-codigo-ancestral" viewBox="0 0 24 24"><path d="M8 3v18M8 5l9 5-9 5"/></symbol>
+  </svg>
+
+  <div class="marco">
+    <!-- Cabecera: estado del guardado y acciones sobre la ficha. -->
+    <header>
+      <h1>Hoja de personaje · Calculadora de habilidad en videojuegos</h1>
+      <div class="acciones">
+        <span id="indicadorGuardado" class="texto-secundario texto-13" aria-live="polite">Guardado</span>
+        <button type="button" id="botonExportar" class="boton boton-pequeno">Exportar</button>
+        <button type="button" id="botonImportar" class="boton boton-pequeno">Importar</button>
+        <button type="button" id="botonSonido" class="boton boton-pequeno" aria-pressed="true">Sonido: on</button>
+        <input type="file" id="entradaImportar" accept=".json" aria-label="Archivo de ficha para importar" hidden>
+      </div>
+    </header>
+
+    <main class="columnas">
+      <!-- Personaje: identidad, progreso, atributos y resultados. -->
+      <section class="panel" aria-label="Personaje">
+        <div class="con-imagen">
+          <div id="retratoClase" class="imagen imagen-120"><img src="img_rpg/clase_aprendiz.png" alt="Retrato de la clase Aprendiz"></div>
+          <div class="datos-imagen">
+            <button type="button" id="botonNombre" class="nombre-personaje">Jugador</button>
+            <input type="text" id="campoNombre" maxlength="40" autocomplete="off" aria-label="Nombre del personaje" hidden>
+            <p id="claseActual" class="texto-oro">Aprendiz</p>
+            <p>Nivel <span id="nivelActual">1</span></p>
+          </div>
+        </div>
+        <div class="entre cabecera-xp texto-13 texto-secundario"><span>Experiencia</span><span id="textoXp">0 / 100 XP</span></div>
+        <div id="barraXp" class="barra-xp" role="progressbar" aria-label="Experiencia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 / 100 XP"><span id="rellenoXp" class="relleno-xp"></span></div>
+        <!-- role="group" y no "img": los vértices reciben el foco. -->
+        <svg id="radarAtributos" class="radar" viewBox="0 0 320 272" role="group" aria-label="Radar de atributos"></svg>
+        <div class="resultados">
+          <div><span class="etiqueta-dato">Media</span><b id="valorMedia" class="cifra">—</b></div>
+          <div><span class="etiqueta-dato">Media ponderada</span><b id="valorMediaPonderada" class="cifra">—</b></div>
+          <div class="ancho-total con-imagen">
+            <div id="imagenRango" class="imagen imagen-72" hidden></div>
+            <div class="datos-imagen"><span class="etiqueta-dato">Rango</span><b id="textoRango" class="cifra texto-oro">—</b><span id="fraseRango" class="frase-rango"></span></div>
+          </div>
+          <p id="lineaPesos" class="ancho-total texto-13 texto-secundario" hidden></p>
+        </div>
+      </section>
+
+      <div class="columna-central">
+        <!-- Nueva misión: sin validación nativa, los mensajes los pone la página. -->
+        <section class="panel" aria-labelledby="tituloNuevaMision">
+          <h2 id="tituloNuevaMision">Nueva misión</h2>
+          <form id="formularioMision" novalidate>
+            <div class="campos">
+              <div class="ancho-total con-imagen">
+                <div class="campo datos-imagen">
+                  <label for="campoJuego">Juego</label>
+                  <input type="text" id="campoJuego" list="juegosConocidos" autocomplete="off" aria-describedby="errorJuego">
+                  <p id="errorJuego" class="mensaje-error" aria-live="polite"></p>
+                </div>
+                <div id="vistaPrevia" class="imagen imagen-96"><img src="img_rpg/juego_generico.png" alt="Emblema del juego"></div>
+              </div>
+              <datalist id="juegosConocidos">
+                <option value="Minecraft"></option>
+                <option value="Stardew Valley"></option>
+                <option value="The Binding of Isaac"></option>
+                <option value="Hollow Knight"></option>
+                <option value="The Legend of Zelda"></option>
+                <option value="Factorio"></option>
+                <option value="Bloodborne"></option>
+                <option value="Super Smash Bros"></option>
+              </datalist>
+              <div class="campo ancho-total">
+                <label for="campoPuntuacion">Puntuación</label>
+                <input type="text" id="campoPuntuacion" inputmode="decimal" autocomplete="off" aria-describedby="errorPuntuacion">
+                <input type="range" id="deslizadorPuntuacion" min="0" max="100" value="0" aria-label="Puntuación (deslizador)">
+                <p id="errorPuntuacion" class="mensaje-error" aria-live="polite"></p>
+              </div>
+              <div class="campo">
+                <label for="campoPeso">Peso (opcional)</label>
+                <input type="text" id="campoPeso" inputmode="decimal" autocomplete="off" placeholder="1" aria-describedby="errorPeso">
+                <p id="errorPeso" class="mensaje-error" aria-live="polite"></p>
+              </div>
+              <div class="campo">
+                <label for="selectorGenero">Género</label>
+                <select id="selectorGenero" aria-describedby="errorGenero">
+                  <option value="">Elige un género</option>
+                  <option>Soulslike</option>
+                  <option>Roguelike</option>
+                  <option>Metroidvania</option>
+                  <option>Lucha</option>
+                  <option>Aventura</option>
+                  <option>Estrategia</option>
+                  <option>Sandbox</option>
+                  <option>Simulación</option>
+                  <option>Otro</option>
+                </select>
+                <p id="errorGenero" class="mensaje-error" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="botones-mision">
+              <button type="submit" id="botonAgregar" class="boton boton-principal ancho-total">Agregar puntuación<small>Completar misión</small></button>
+              <button type="button" id="botonDeshacer" class="boton">Eliminar última puntuación<small>Deshacer</small></button>
+              <button type="button" id="botonReiniciar" class="boton boton-peligro">Reiniciar tabla<small>Nueva partida</small></button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Misiones completadas: app rellena la lista y la tabla y alterna entre ambas. -->
+        <section class="panel" aria-labelledby="tituloMisiones">
+          <div class="entre">
+            <h2 id="tituloMisiones">Misiones completadas</h2>
+            <div class="selector-vista">
+              <button type="button" id="botonVistaPergamino" class="boton boton-pequeno" aria-pressed="true">Vista pergamino</button>
+              <button type="button" id="botonVistaTabla" class="boton boton-pequeno" aria-pressed="false">Vista tabla</button>
+            </div>
+          </div>
+          <ul id="listaMisiones"></ul>
+          <div id="contenedorTabla" class="contenedor-tabla" hidden></div>
+          <p id="textoSinMisiones" class="texto-vacio">Aún no hay misiones. Añade la primera en «Nueva misión».</p>
+        </section>
+      </div>
+
+      <!-- Logros: app crea las 12 insignias. -->
+      <section class="panel" aria-labelledby="tituloLogros">
+        <h2 id="tituloLogros">Logros · <span id="contadorLogros">0</span> / 12</h2>
+        <div id="rejillaLogros" class="logros"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Avisos: la región existe desde la carga para que los lectores de pantalla anuncien lo que se añada. -->
+  <div id="regionAvisos" class="avisos" aria-live="polite"></div>
+
+  <!-- Tooltip: uno solo para toda la página; app lo rellena y lo coloca junto a su origen. -->
+  <div id="ayudaFlotante" class="ayuda-flotante" role="tooltip" hidden></div>
+
+  <!-- Bienvenida: solo sin ficha guardada; el valor del botón distingue "Empezar" de Esc. -->
+  <dialog id="ventanaBienvenida" class="ventana" aria-labelledby="preguntaBienvenida">
+    <h2 id="preguntaBienvenida">¿Cómo se llama tu personaje?</h2>
+    <form method="dialog">
+      <div class="campo-bienvenida">
+        <label for="campoBienvenida">Nombre del personaje</label>
+        <input type="text" id="campoBienvenida" maxlength="40" autocomplete="off">
+      </div>
+      <button id="botonEmpezar" class="boton boton-pequeno boton-principal" value="empezar">Empezar</button>
+    </form>
+  </dialog>
+
+  <!-- Subida de nivel: app rellena el contenido; logros, puntos y clase solo aparecen si los hay. -->
+  <dialog id="ventanaNivel" class="ventana ventana-nivel" aria-labelledby="tituloNivel" aria-describedby="xpSubida nivelesLector puntosSubida logrosSubida claseSubida">
+    <p id="xpSubida" class="mayusculas"></p>
+    <h2 id="tituloNivel">¡SUBES DE NIVEL!</h2>
+    <p class="niveles" aria-hidden="true"><span id="nivelAntiguo"></span><span class="flecha">→</span><b id="nivelNuevo"></b></p>
+    <p id="nivelesLector" class="solo-lector"></p>
+    <ul id="puntosSubida" class="puntos-subida" aria-label="Puntos ganados por atributo"></ul>
+    <div id="logrosSubida"></div>
+    <div id="claseSubida" class="cambio-clase" hidden>
+      <div id="retratoSubida" class="imagen imagen-160"></div>
+      <p>Tu clase cambia: <b id="textoCambioClase" class="texto-oro"></b></p>
+    </div>
+    <form method="dialog">
+      <button id="botonContinuar" class="boton boton-pequeno boton-principal boton-continuar">Continuar</button>
+    </form>
+    <!-- Confeti: va dentro porque la ventana modal tapa todo lo que quede fuera de ella. -->
+    <canvas id="lienzoConfeti" class="confeti" aria-hidden="true" hidden></canvas>
+  </dialog>
+
+  <!-- Confirmación de reinicio: method="dialog" hace que cualquier botón cierre la ventana. -->
+  <dialog id="ventanaReiniciar" class="ventana" aria-labelledby="preguntaReiniciar">
+    <h2 id="preguntaReiniciar"></h2>
+    <form method="dialog" class="botones-ventana">
+      <button id="botonCancelarReinicio" class="boton boton-pequeno">Cancelar</button>
+      <button id="botonBorrar" class="boton boton-pequeno boton-peligro">Borrar</button>
+    </form>
+  </dialog>
+
+  <!-- Confirmación de importación: el archivo ya está validado, solo falta aceptar el reemplazo. -->
+  <dialog id="ventanaImportar" class="ventana" aria-labelledby="preguntaImportar">
+    <h2 id="preguntaImportar"></h2>
+    <form method="dialog" class="botones-ventana">
+      <button id="botonCancelarImportacion" class="boton boton-pequeno">Cancelar</button>
+      <button id="botonReemplazar" class="boton boton-pequeno boton-peligro" value="reemplazar">Reemplazar</button>
+    </form>
+  </dialog>
+
+  <script id="logica">
+    // Reglas de cálculo puras, sin tocar el DOM, para poder probarlas desde la terminal.
+
+    // Juegos conocidos: se ignoran mayúsculas y espacios sobrantes para que las variantes den el mismo nombre
+    // (y cuenten como duplicados). El género es solo el valor inicial: la interfaz permite cambiarlo.
+    function reconocerJuego(nombreEscrito) {
+      var nombreLimpio = nombreEscrito.trim().replace(/\s+/g, ' ');
+      switch (nombreLimpio.toLowerCase()) {
+        case 'minecraft':
+          return { nombre: 'Minecraft', genero: 'Sandbox', imagen: 'juego_minecraft.png' };
+        case 'stardew':
+        case 'stardew valley':
+          return { nombre: 'Stardew Valley', genero: 'Simulación', imagen: 'juego_stardew.png' };
+        case 'isaac':
+        case 'the binding of isaac':
+          return { nombre: 'The Binding of Isaac', genero: 'Roguelike', imagen: 'juego_isaac.png' };
+        case 'hollow knight':
+          return { nombre: 'Hollow Knight', genero: 'Metroidvania', imagen: 'juego_hollowknight.png' };
+        case 'zelda':
+        case 'the legend of zelda':
+          return { nombre: 'The Legend of Zelda', genero: 'Aventura', imagen: 'juego_zelda.png' };
+        case 'factorio':
+          return { nombre: 'Factorio', genero: 'Estrategia', imagen: 'juego_factorio.png' };
+        case 'bloodborne':
+          return { nombre: 'Bloodborne', genero: 'Soulslike', imagen: 'juego_bloodborne.png' };
+        case 'smash bros':
+        case 'super smash bros':
+          return { nombre: 'Super Smash Bros', genero: 'Lucha', imagen: 'juego_smash.png' };
+        default:
+          return { nombre: nombreLimpio, genero: '', imagen: 'juego_generico.png' };
+      }
+    }
+
+    // Lectura de cajas de texto: se admite coma decimal. Se exige formato decimal porque Number()
+    // daría por buenos el texto vacío (0), "0x10" o "Infinity".
+    function leerNumero(textoEscrito) {
+      var textoNumero = textoEscrito.trim().replace(',', '.');
+      return /^-?(\d+(\.\d*)?|\.\d+)$/.test(textoNumero) ? Number(textoNumero) : NaN;
+    }
+
+    // El peso es opcional: vacío vale 1.
+    function leerPeso(textoEscrito) {
+      return textoEscrito.trim() === '' ? 1 : leerNumero(textoEscrito);
+    }
+
+    // Con pesos enormes las sumas llegan a Infinity y las medias a NaN. La comparación en positivo
+    // también rechaza NaN, Infinity queda por encima del tope y el tipo descarta textos importados.
+    var PESO_MAXIMO = 1000000;
+
+    function esPesoValido(peso) {
+      return typeof peso === 'number' && peso > 0 && peso <= PESO_MAXIMO;
+    }
+
+    // Se revisan todos los campos a la vez para marcar cada error; con alguno, no hay misión que guardar.
+    function validarMision(campos) {
+      var juego = reconocerJuego(campos.juego);
+      var puntuacion = leerNumero(campos.puntuacion);
+      var peso = leerPeso(campos.peso);
+      // Manda el género elegido; el automático solo cubre un juego conocido sin elección.
+      var genero = campos.genero || juego.genero;
+      var errores = {};
+
+      if (juego.nombre === '') errores.juego = 'Escribe el nombre del juego.';
+      // La comparación en positivo también rechaza NaN. Un texto de cientos de cifras se lee como Infinity.
+      if (!(puntuacion >= 0 && puntuacion <= 100)) errores.puntuacion = 'La puntuación debe ser un número entre 0 y 100.';
+      if (!esPesoValido(peso)) errores.peso = 'El peso debe ser un número mayor que 0.';
+      if (genero === '') errores.genero = 'Elige un género para este juego.';
+
+      var hayErrores = Object.keys(errores).length > 0;
+      return {
+        errores: errores,
+        mision: hayErrores ? null : { nombre: juego.nombre, puntuacion: puntuacion, peso: peso, genero: genero, imagen: juego.imagen }
+      };
+    }
+
+    // Devuelve la misión repetida (para resaltar su tarjeta). Ambos nombres pasan por reconocerJuego
+    // para que variantes, mayúsculas y espacios no cuenten como juegos distintos.
+    function buscarDuplicado(nombreEscrito, misiones) {
+      var nombreBuscado = reconocerJuego(nombreEscrito).nombre.toLowerCase();
+      return misiones.find(function (mision) {
+        return reconocerJuego(mision.nombre).nombre.toLowerCase() === nombreBuscado;
+      });
+    }
+
+    function mensajeDuplicado(nombreJuego) {
+      return '«' + nombreJuego + '» ya está en tu ficha.';
+    }
+
+    // Totales de la ficha. Al agregar se actualizan con sumarMision; al deshacer o importar se recalculan
+    // con calcularTotales, porque restar decimales arrastraría errores de coma flotante.
+    function crearTotales() {
+      return { suma: 0, contador: 0, sumaPonderada: 0, sumaPesos: 0 };
+    }
+
+    function sumarMision(totales, mision) {
+      return {
+        suma: totales.suma + mision.puntuacion,
+        contador: totales.contador + 1,
+        sumaPonderada: totales.sumaPonderada + mision.puntuacion * mision.peso,
+        sumaPesos: totales.sumaPesos + mision.peso
+      };
+    }
+
+    function calcularTotales(misiones) {
+      return misiones.reduce(sumarMision, crearTotales());
+    }
+
+    // Medias: sin misiones no hay valor (null), para no confundirlo con una media de 0.
+    function calcularMedia(totales) {
+      return totales.contador === 0 ? null : totales.suma / totales.contador;
+    }
+
+    // Regla de tres: los pesos ajustados suman el número de misiones.
+    function calcularPesoAjustado(peso, contador, sumaPesos) {
+      return peso * contador / sumaPesos;
+    }
+
+    // Con los pesos ajustados, Σ(p × ajustado) / N se simplifica a Σ(p × peso) / Σpesos.
+    function calcularMediaPonderada(totales) {
+      return totales.contador === 0 ? null : totales.sumaPonderada / totales.sumaPesos;
+    }
+
+    // Con margen: sumar decimales (0,7 + 1,1 + 1,2) no da siempre el entero exacto.
+    function hayPesosAjustados(totales) {
+      return totales.contador > 0 && Math.abs(totales.sumaPesos - totales.contador) > 1e-9;
+    }
+
+    // En la frase sobran los ceros finales ("4", "0,5"), al contrario que en las medias.
+    function formatearCorto(numero) {
+      return String(Number(numero.toFixed(2))).replace('.', ',');
+    }
+
+    function fraseAjustePesos(totales) {
+      if (!hayPesosAjustados(totales)) return '';
+      var factor = calcularPesoAjustado(1, totales.contador, totales.sumaPesos);
+      return 'Pesos ajustados: suman ' + formatearCorto(totales.sumaPesos) + ' y hay ' + totales.contador +
+        (totales.contador === 1 ? ' juego' : ' juegos') + ', así que cada peso se multiplica por ' + formatearCorto(factor) + '.';
+    }
+
+    // Formato de las cifras: 2 decimales con coma, o raya si no hay valor.
+    function formatearCifra(numero) {
+      return numero === null ? '—' : numero.toFixed(2).replace('.', ',');
+    }
+
+    // La Vista tabla se pinta con innerHTML y los nombres pueden venir de un JSON importado.
+    var ENTIDADES_HTML = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+    function escaparHtml(texto) {
+      return String(texto).replace(/[&<>"']/g, function (caracter) { return ENTIDADES_HTML[caracter]; });
+    }
+
+    // Rango según la media normal sin redondear: 74,999 sigue siendo MEDIO.
+    function obtenerRango(media) {
+      if (media === null) return null;
+      // El margen solo absorbe el error de coma flotante en los límites exactos.
+      if (media < 50 - 1e-9) return { texto: 'BAJO', imagen: 'rango_bajo.png', frase: 'Aún te queda mucha partida por delante.' };
+      if (media < 75 - 1e-9)return { texto: 'MEDIO', imagen: 'rango_medio.png', frase: 'Ya te defiendes en cualquier mazmorra.' };
+      return { texto: 'ALTO', imagen: 'rango_alto.png', frase: 'Eres un auténtico maestro del mando.' };
+    }
+
+    // El orden de los atributos decide los empates de clase.
+    var ATRIBUTOS = [
+      { clave: 'reflejos', nombre: 'Reflejos', clase: { nombre: 'Duelista Implacable', imagen: 'clase_duelista.png' } },
+      { clave: 'estrategia', nombre: 'Estrategia', clase: { nombre: 'Ingeniero Táctico', imagen: 'clase_ingeniero.png' } },
+      { clave: 'paciencia', nombre: 'Paciencia', clase: { nombre: 'Monje Errante', imagen: 'clase_monje.png' } },
+      { clave: 'exploracion', nombre: 'Exploración', clase: { nombre: 'Cartógrafo de Mazmorras', imagen: 'clase_cartografo.png' } },
+      { clave: 'creatividad', nombre: 'Creatividad', clase: { nombre: 'Artesano Arcano', imagen: 'clase_artesano.png' } }
+    ];
+
+    // Reparto en % de cada género; el orden del array es el del desplegable.
+    function crearGenero(nombre, reflejos, estrategia, paciencia, exploracion, creatividad) {
+      return {
+        nombre: nombre,
+        reparto: { reflejos: reflejos, estrategia: estrategia, paciencia: paciencia, exploracion: exploracion, creatividad: creatividad }
+      };
+    }
+
+    var GENEROS = [
+      crearGenero('Soulslike', 50, 5, 35, 10, 0),
+      crearGenero('Roguelike', 40, 25, 20, 10, 5),
+      crearGenero('Metroidvania', 35, 10, 20, 35, 0),
+      crearGenero('Lucha', 60, 25, 10, 0, 5),
+      crearGenero('Aventura', 20, 15, 10, 40, 15),
+      crearGenero('Estrategia', 0, 60, 25, 5, 10),
+      crearGenero('Sandbox', 5, 15, 10, 30, 40),
+      crearGenero('Simulación', 0, 30, 35, 5, 30),
+      crearGenero('Otro', 20, 20, 20, 20, 20)
+    ];
+
+    // XP con el peso escrito (no el ajustado): añadir otra misión no cambia la XP de las anteriores.
+    function calcularXpMision(mision) {
+      // Con margen: 3 × 0,7 × 5 sale 10,4999999… y debe dar 11.
+      return Math.round(mision.puntuacion * mision.peso * 5 + 1e-9);
+    }
+
+    function calcularXpTotal(misiones) {
+      return misiones.reduce(function (total, mision) { return total + calcularXpMision(mision); }, 0);
+    }
+
+    // Lo que una misión aporta a cada atributo. Sirve para su ficha, los atributos y el tooltip del radar.
+    // "totales" son los de toda la ficha, porque el peso ajustado depende de las demás misiones.
+    function calcularFichaMision(mision, totales) {
+      var pesoAjustado = calcularPesoAjustado(mision.peso, totales.contador, totales.sumaPesos);
+      var reparto = GENEROS.find(function (genero) { return genero.nombre === mision.genero; }).reparto;
+      var aportes = {};
+      var pesosAportados = {};
+      ATRIBUTOS.forEach(function (atributo) {
+        pesosAportados[atributo.clave] = pesoAjustado * reparto[atributo.clave] / 100;
+        aportes[atributo.clave] = mision.puntuacion * pesosAportados[atributo.clave];
+      });
+      return { pesoAjustado: pesoAjustado, xp: calcularXpMision(mision), aportes: aportes, pesosAportados: pesosAportados };
+    }
+
+    // Media de cada atributo ponderada por peso y reparto; sin redondear, para comparar clases con exactitud.
+    function calcularAtributos(misiones) {
+      var totales = calcularTotales(misiones);
+      var fichas = misiones.map(function (mision) { return calcularFichaMision(mision, totales); });
+      return ATRIBUTOS.map(function (atributo) {
+        var sumaAportes = 0;
+        var sumaPesosAportados = 0;
+        fichas.forEach(function (ficha) {
+          sumaAportes += ficha.aportes[atributo.clave];
+          sumaPesosAportados += ficha.pesosAportados[atributo.clave];
+        });
+        var sinDatos = sumaPesosAportados === 0;
+        return {
+          clave: atributo.clave,
+          nombre: atributo.nombre,
+          valor: sinDatos ? 0 : sumaAportes / sumaPesosAportados,
+          sinDatos: sinDatos
+        };
+      });
+    }
+
+    // Con margen: un 72,5 exacto puede salir como 72,4999999 y debe verse como 73.
+    function redondearAtributo(valor) {
+      return Math.round(valor + 1e-9);
+    }
+
+    // sort es estable: en un empate (con margen por coma flotante) se conserva el orden de alta.
+    function juegosQueMasAportan(misiones, claveAtributo) {
+      var totales = calcularTotales(misiones);
+      return misiones
+        .map(function (mision) {
+          return { mision: mision, aporte: calcularFichaMision(mision, totales).aportes[claveAtributo] };
+        })
+        .filter(function (juego) { return juego.aporte > 0; })
+        .sort(function (primero, segundo) {
+          var diferencia = segundo.aporte - primero.aporte;
+          return Math.abs(diferencia) < 1e-9 ? 0 : diferencia;
+        })
+        .slice(0, 3);
+    }
+
+    // Líneas de la ficha de una misión: solo los atributos a los que aporta algo.
+    function describirFichaMision(mision, totales) {
+      var ficha = calcularFichaMision(mision, totales);
+      var lineasAportes = ATRIBUTOS
+        .filter(function (atributo) { return ficha.aportes[atributo.clave] > 0; })
+        .map(function (atributo) { return atributo.nombre + ': aporta ' + formatearCifra(ficha.aportes[atributo.clave]); });
+      if (lineasAportes.length === 0) lineasAportes = ['No aporta puntos a ningún atributo.'];
+      return [mision.nombre].concat(lineasAportes, 'Peso ajustado: ' + formatearCifra(ficha.pesoAjustado), 'XP: ' + ficha.xp);
+    }
+
+    // Radar: un vértice cada 72 grados desde arriba, con el mismo orden que los atributos.
+    // Coordenadas en el viewBox 320×272; el valor 100 llega al radio completo.
+    function calcularPuntoRadar(indice, valor) {
+      var angulo = (indice * 72 - 90) * Math.PI / 180;
+      var distancia = 90 * valor / 100;
+      return {
+        x: Number((160 + distancia * Math.cos(angulo)).toFixed(2)),
+        y: Number((145 + distancia * Math.sin(angulo)).toFixed(2))
+      };
+    }
+
+    // Texto del atributo "points" de un polígono: sirve para los anillos y para cualquier paso de la animación.
+    function calcularPuntosRadar(valores) {
+      return valores.map(function (valor, indice) {
+        var punto = calcularPuntoRadar(indice, valor);
+        return punto.x + ',' + punto.y;
+      }).join(' ');
+    }
+
+    // Paso intermedio de una cuenta animada. Al terminar se devuelve el destino tal cual, sin restos de coma
+    // flotante; si falta un extremo (null, "sin media") no hay nada que contar.
+    function interpolarValores(desde, hasta, fraccion) {
+      return hasta.map(function (destino, indice) {
+        var origen = desde[indice];
+        if (fraccion >= 1 || origen === null || destino === null) return destino;
+        return origen + (destino - origen) * fraccion;
+      });
+    }
+
+    // Líneas del tooltip de un vértice; "juegos" es lo que devuelve juegosQueMasAportan.
+    function describirVerticeRadar(atributo, juegos) {
+      if (atributo.sinDatos) return [atributo.nombre, 'Sin datos: ninguna misión aporta a este atributo.'];
+      return [atributo.nombre, 'Valor exacto: ' + formatearCifra(atributo.valor), 'Los que más aportan:']
+        .concat(juegos.map(function (juego) {
+          return juego.mision.nombre + ': aporta ' + formatearCifra(juego.aporte);
+        }));
+    }
+
+    // Experiencia total necesaria para llegar a un nivel.
+    function calcularXpDeNivel(nivel) {
+      return 50 * nivel * (nivel - 1);
+    }
+
+    // Datos del nivel y de su barra. En el 99 ya no hay siguiente nivel que pedir (null).
+    function calcularNivel(xpTotal) {
+      var nivel = 1;
+      while (nivel < 99 && xpTotal >= calcularXpDeNivel(nivel + 1)) nivel++;
+      var esMaximo = nivel === 99;
+      return {
+        nivel: nivel,
+        xpEnNivel: xpTotal - calcularXpDeNivel(nivel),
+        xpDelNivel: esMaximo ? null : calcularXpDeNivel(nivel + 1) - calcularXpDeNivel(nivel),
+        esMaximo: esMaximo
+      };
+    }
+
+    // Clase del personaje: vale la primera condición que se cumpla. El margen evita que la coma flotante
+    // rompa un empate o convierta una diferencia de 10 justos en "menos de 10".
+    function obtenerClase(numeroMisiones, atributos) {
+      if (numeroMisiones < 3) return { nombre: 'Aprendiz', imagen: 'clase_aprendiz.png' };
+      var valores = atributos
+        .filter(function (atributo) { return !atributo.sinDatos; })
+        .map(function (atributo) { return atributo.valor; });
+      var maximo = Math.max.apply(null, valores);
+      if (maximo - Math.min.apply(null, valores) < 10 - 1e-9) {
+        return { nombre: 'Aventurero Equilibrado', imagen: 'clase_equilibrado.png' };
+      }
+      var dominante = atributos.find(function (atributo) { return !atributo.sinDatos && maximo - atributo.valor < 1e-9; });
+      return ATRIBUTOS.find(function (atributo) { return atributo.clave === dominante.clave; }).clase;
+    }
+
+    // Para la subida de nivel: se restan los valores ya redondeados para que cuadren con lo que se ve.
+    function calcularPuntosGanados(atributosAntes, atributosDespues) {
+      return atributosDespues.map(function (atributo, indice) {
+        return {
+          clave: atributo.clave,
+          nombre: atributo.nombre,
+          puntos: redondearAtributo(atributo.valor) - redondearAtributo(atributosAntes[indice].valor)
+        };
+      });
+    }
+
+    // Todo lo que cambia al añadir una misión, para decidir cómo responder. "claseNueva" es null si no cambia.
+    function resumirAlta(misionesAntes, mision, logrosAntes) {
+      var misionesDespues = misionesAntes.concat([mision]);
+      var atributosAntes = calcularAtributos(misionesAntes);
+      var atributosDespues = calcularAtributos(misionesDespues);
+      var nivelAnterior = calcularNivel(calcularXpTotal(misionesAntes)).nivel;
+      var nivelNuevo = calcularNivel(calcularXpTotal(misionesDespues)).nivel;
+      var claseAnterior = obtenerClase(misionesAntes.length, atributosAntes);
+      var claseActual = obtenerClase(misionesDespues.length, atributosDespues);
+      var logros = evaluarLogros(misionesDespues, logrosAntes);
+      return {
+        xpGanada: calcularXpMision(mision),
+        nivelAnterior: nivelAnterior,
+        nivelNuevo: nivelNuevo,
+        subeNivel: nivelNuevo > nivelAnterior,
+        puntosGanados: calcularPuntosGanados(atributosAntes, atributosDespues)
+          .filter(function (atributo) { return atributo.puntos > 0; }),
+        logros: logros.logros,
+        logrosNuevos: logros.nuevos,
+        claseAnterior: claseAnterior,
+        claseNueva: claseActual.nombre === claseAnterior.nombre ? null : claseActual
+      };
+    }
+
+    // Logros, en el orden en que se muestran. "condicion" es el texto del tooltip y "cumple" la regla;
+    // el secreto no tiene regla porque solo se gana con su código.
+    function crearLogro(id, nombre, condicion, cumple) {
+      return { id: id, nombre: nombre, condicion: condicion, cumple: cumple };
+    }
+
+    function contarMisiones(misiones, condicion) {
+      return misiones.filter(condicion).length;
+    }
+
+    var ID_LOGRO_SECRETO = 'codigo-ancestral';
+
+    var LOGROS = [
+      crearLogro('primera-sangre', 'Primera Sangre', 'Añade tu primera misión', function (misiones) {
+        return misiones.length >= 1;
+      }),
+      crearLogro('coleccionista', 'Coleccionista', 'Ten 8 misiones a la vez', function (misiones) {
+        return misiones.length >= 8;
+      }),
+      crearLogro('explorador', 'Explorador', 'Juega 5 géneros distintos a la vez', function (misiones) {
+        return new Set(misiones.map(function (mision) { return mision.genero; })).size >= 5;
+      }),
+      crearLogro('ingeniero', 'Ingeniero', 'Saca 80 o más en un juego de Estrategia', function (misiones) {
+        return misiones.some(function (mision) { return mision.genero === 'Estrategia' && mision.puntuacion >= 80; });
+      }),
+      crearLogro('cazador', 'Cazador', 'Añade un Soulslike', function (misiones) {
+        return misiones.some(function (mision) { return mision.genero === 'Soulslike'; });
+      }),
+      crearLogro('cazador-noche', 'Cazador de la Noche', 'Saca más de 90 en un Soulslike', function (misiones) {
+        return misiones.some(function (mision) { return mision.genero === 'Soulslike' && mision.puntuacion > 90; });
+      }),
+      crearLogro('masoquista', 'Masoquista', 'Ten 3 misiones Soulslike o Roguelike con 80 o más', function (misiones) {
+        return contarMisiones(misiones, function (mision) {
+          return (mision.genero === 'Soulslike' || mision.genero === 'Roguelike') && mision.puntuacion >= 80;
+        }) >= 3;
+      }),
+      crearLogro('bicho-raro', 'Bicho Raro', 'Saca 90 o más en Hollow Knight', function (misiones) {
+        return misiones.some(function (mision) {
+          return reconocerJuego(mision.nombre).nombre === 'Hollow Knight' && mision.puntuacion >= 90;
+        });
+      }),
+      crearLogro('perfeccionista', 'Perfeccionista', 'Saca un 100 en cualquier juego', function (misiones) {
+        return misiones.some(function (mision) { return mision.puntuacion === 100; });
+      }),
+      crearLogro('leyenda', 'Leyenda', 'Ten una media de 90 o más con al menos 3 misiones', function (misiones) {
+        // El margen solo absorbe el error de coma flotante en el límite exacto.
+        return misiones.length >= 3 && calcularMedia(calcularTotales(misiones)) >= 90 - 1e-9;
+      }),
+      crearLogro('equilibrado', 'Equilibrado',
+        'Con al menos 2 misiones y algún peso distinto de 1, que los pesos sumen justo el número de misiones',
+        function (misiones) {
+          return misiones.length >= 2 &&
+            misiones.some(function (mision) { return mision.peso !== 1; }) &&
+            !hayPesosAjustados(calcularTotales(misiones));
+        }),
+      crearLogro(ID_LOGRO_SECRETO, 'Código Ancestral',
+        'Teclear el código Konami (↑ ↑ ↓ ↓ ← → ← → B A) con el foco fuera de los campos de texto', null)
+    ];
+
+    // Lo que se enseña de un logro: el secreto no revela nombre ni condición hasta ganarlo.
+    function describirLogro(logro, logrosGanados) {
+      var oculto = logro.id === ID_LOGRO_SECRETO && !logrosGanados.includes(logro.id);
+      return { id: logro.id, nombre: oculto ? '???' : logro.nombre, condicion: oculto ? 'Secreto' : logro.condicion };
+    }
+
+    // Se parte de los ya ganados y solo se añade: deshacer una misión no quita logros.
+    function sumarLogros(logrosGanados, idsConseguidos) {
+      var nuevos = idsConseguidos.filter(function (id) { return !logrosGanados.includes(id); });
+      return { logros: logrosGanados.concat(nuevos), nuevos: nuevos };
+    }
+
+    function evaluarLogros(misiones, logrosGanados) {
+      var idsCumplidos = LOGROS
+        .filter(function (logro) { return logro.cumple !== null && logro.cumple(misiones); })
+        .map(function (logro) { return logro.id; });
+      return sumarLogros(logrosGanados, idsCumplidos);
+    }
+
+    function desbloquearCodigoAncestral(logrosGanados) {
+      return sumarLogros(logrosGanados, [ID_LOGRO_SECRETO]);
+    }
+
+    // Código Konami: se comparan las últimas teclas, así un intento fallido o repetido no obliga a esperar.
+    var SECUENCIA_KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
+      'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+
+    function avanzarKonami(teclasAnteriores, tecla) {
+      var teclaNormalizada = tecla.length === 1 ? tecla.toLowerCase() : tecla;
+      var teclas = teclasAnteriores.concat(teclaNormalizada).slice(-SECUENCIA_KONAMI.length);
+      var completado = teclas.join() === SECUENCIA_KONAMI.join();
+      return { teclas: completado ? [] : teclas, completado: completado };
+    }
+
+    // Un archivo importado o lo guardado pueden venir manipulados: solo pasa una ficha entera válida
+    // y se copia campo a campo; con cualquier fallo se devuelve null.
+    function esObjeto(valor) {
+      return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
+    }
+
+    function interpretarJson(texto) {
+      try {
+        return JSON.parse(texto);
+      } catch (errorSintaxis) {
+        return null;
+      }
+    }
+
+    function limpiarNombrePersonaje(nombre) {
+      return (typeof nombre === 'string' && nombre.trim()) || 'Jugador';
+    }
+
+    // La imagen nunca se toma de los datos: sale del nombre del juego.
+    function limpiarMision(datos) {
+      if (!esObjeto(datos) || typeof datos.nombre !== 'string' || datos.nombre.trim() === '') return null;
+      if (typeof datos.puntuacion !== 'number' || !(datos.puntuacion >= 0 && datos.puntuacion <= 100)) return null;
+      if (!esPesoValido(datos.peso)) return null;
+      if (!GENEROS.some(function (genero) { return genero.nombre === datos.genero; })) return null;
+      var juego = reconocerJuego(datos.nombre);
+      return { nombre: juego.nombre, puntuacion: datos.puntuacion, peso: datos.peso, genero: datos.genero, imagen: juego.imagen };
+    }
+
+    function limpiarFicha(datos) {
+      if (!esObjeto(datos) || !Array.isArray(datos.misiones)) return null;
+      // Sin la clave "logros" vale una lista vacía; con otro tipo, la ficha no es válida.
+      var logrosLeidos = datos.logros === undefined ? [] : datos.logros;
+      if (!Array.isArray(logrosLeidos)) return null;
+
+      var misiones = [];
+      for (var datosMision of datos.misiones) {
+        var mision = limpiarMision(datosMision);
+        if (mision === null || buscarDuplicado(mision.nombre, misiones)) return null;
+        misiones.push(mision);
+      }
+
+      // Se descartan los ids desconocidos y los repetidos, respetando el orden en que se ganaron.
+      var logros = logrosLeidos.filter(function (id, posicion) {
+        return logrosLeidos.indexOf(id) === posicion && LOGROS.some(function (logro) { return logro.id === id; });
+      });
+      return { nombre: limpiarNombrePersonaje(datos.nombre), misiones: misiones, logros: logros };
+    }
+
+    function validarFichaImportada(texto) {
+      return limpiarFicha(interpretarJson(texto));
+    }
+
+    // La ficha guardada añade las preferencias; si faltan o no valen, se usan las iniciales.
+    function leerFichaGuardada(texto) {
+      var datos = interpretarJson(texto);
+      var ficha = limpiarFicha(datos);
+      if (ficha === null) return null;
+      ficha.sonido = typeof datos.sonido === 'boolean' ? datos.sonido : true;
+      ficha.vista = datos.vista === 'tabla' ? 'tabla' : 'pergamino';
+      return ficha;
+    }
+
+    // Al exportar se omite la imagen, que se recalcula al importar.
+    function crearFichaExportada(nombre, misiones, logros) {
+      return {
+        nombre: nombre,
+        misiones: misiones.map(function (mision) {
+          return { nombre: mision.nombre, puntuacion: mision.puntuacion, peso: mision.peso, genero: mision.genero };
+        }),
+        logros: logros.slice()
+      };
+    }
+
+    // Lo guardado es la ficha exportada más las preferencias.
+    function crearFichaGuardada(nombre, misiones, logros, sonido, vista) {
+      var ficha = crearFichaExportada(nombre, misiones, logros);
+      ficha.sonido = sonido;
+      ficha.vista = vista;
+      return ficha;
+    }
+
+    // Se cambian los caracteres que algún sistema (sobre todo Windows) no admite en un archivo.
+    function crearNombreArchivo(nombre) {
+      return 'ficha-' + nombre.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-') + '.json';
+    }
+
+    // Partituras para Web Audio. Cada nota: [hercios, inicio en s, duración en s, hercios finales si se desliza].
+    var SONIDOS = {
+      moneda: { onda: 'square', volumen: 0.08, notas: [[988, 0, 0.08], [1319, 0.08, 0.35]] },
+      zumbido: { onda: 'sawtooth', volumen: 0.12, notas: [[110, 0, 0.18], [98, 0.2, 0.25]] },
+      fanfarria: { onda: 'square', volumen: 0.08,
+        notas: [[523, 0, 0.12], [659, 0.12, 0.12], [784, 0.24, 0.12], [1047, 0.36, 0.24], [784, 0.62, 0.12], [1047, 0.74, 0.5]] },
+      campanita: { onda: 'sine', volumen: 0.15, notas: [[1568, 0, 0.3], [2093, 0.12, 0.5]] },
+      rebobinado: { onda: 'sawtooth', volumen: 0.07,
+        notas: [[1200, 0, 0.15, 600], [900, 0.15, 0.15, 450], [700, 0.3, 0.25, 200]] },
+      acorde: { onda: 'triangle', volumen: 0.12, notas: [[523, 0, 0.9], [415, 0.15, 0.85], [330, 0.3, 0.8], [262, 0.45, 0.75]] },
+      melodia: { onda: 'square', volumen: 0.08,
+        notas: [[660, 0, 0.1], [784, 0.1, 0.1], [1319, 0.2, 0.1], [1047, 0.3, 0.1], [1175, 0.4, 0.1], [1568, 0.5, 0.4]] }
+    };
+
+    // Qué suena con cada respuesta de la interfaz.
+    var SONIDO_DE_RESPUESTA = {
+      moneda: 'moneda', error: 'zumbido', duplicado: 'zumbido', nivel: 'fanfarria', logro: 'campanita',
+      clase: 'campanita', deshacer: 'rebobinado', reinicio: 'acorde', konami: 'melodia'
+    };
+
+    function duracionSonido(sonido) {
+      return Math.max.apply(null, sonido.notas.map(function (nota) { return nota[1] + nota[2]; }));
+    }
+  </script>
+  <script id="app">
+    // Interfaz: conecta la lógica con la página.
+
+    // Estado global. El guion pide como variables globales la suma, el número de puntuaciones y las filas.
+    var suma = 0;
+    var numeroPuntuaciones = 0;
+    var variableFilas = ''; // HTML de las filas de la Vista tabla.
+    var sumaPonderada = 0;
+    var sumaPesos = 0;
+    var misiones = []; // En orden de alta.
+    var logrosGanados = [];
+    var nombrePersonaje = 'Jugador';
+    var vistaActual = 'pergamino'; // 'pergamino' o 'tabla'.
+    var sonidoActivado = true;
+
+    var CLAVE_FICHA = 'fichaRPG';
+    var CLAVE_COPIA = 'fichaRPG-copia';
+    // Se activa si no se pudo apartar una ficha ilegible: guardar encima la destruiría.
+    var guardadoBloqueado = false;
+    var editandoNombre = false;
+
+    // Elementos de la página que se leen o repintan.
+    var formularioMision = document.getElementById('formularioMision');
+    var campoJuego = document.getElementById('campoJuego');
+    var campoPuntuacion = document.getElementById('campoPuntuacion');
+    var deslizadorPuntuacion = document.getElementById('deslizadorPuntuacion');
+    var campoPeso = document.getElementById('campoPeso');
+    var selectorGenero = document.getElementById('selectorGenero');
+    var vistaPrevia = document.getElementById('vistaPrevia');
+    var listaMisiones = document.getElementById('listaMisiones');
+    var contenedorTabla = document.getElementById('contenedorTabla');
+    var botonVistaPergamino = document.getElementById('botonVistaPergamino');
+    var botonVistaTabla = document.getElementById('botonVistaTabla');
+    var regionAvisos = document.getElementById('regionAvisos');
+    var ventanaReiniciar = document.getElementById('ventanaReiniciar');
+    var ventanaImportar = document.getElementById('ventanaImportar');
+    var ventanaNivel = document.getElementById('ventanaNivel');
+    var entradaImportar = document.getElementById('entradaImportar');
+    var ayudaFlotante = document.getElementById('ayudaFlotante');
+    var botonNombre = document.getElementById('botonNombre');
+    var campoNombre = document.getElementById('campoNombre');
+    var botonSonido = document.getElementById('botonSonido');
+    var indicadorGuardado = document.getElementById('indicadorGuardado');
+    var ventanaBienvenida = document.getElementById('ventanaBienvenida');
+    var campoBienvenida = document.getElementById('campoBienvenida');
+
+    // Piezas creadas una sola vez al cargar (radar y logros) y estado del tooltip.
+    var poligonoRadar = null;
+    var verticesRadar = [];
+    var insigniasLogros = [];
+    var origenAyuda = null;
+    var temporizadorAyuda = null;
+    var teclasKonami = []; // Últimas teclas pulsadas fuera de los campos.
+
+    // Movimiento: lo que se ve ahora (punto de partida de la siguiente cuenta) y la animación en marcha.
+    var DURACION_CAMBIO = 600;
+    var radarMostrado = ATRIBUTOS.map(function () { return 0; });
+    var mediasMostradas = [null, null]; // Media y media ponderada.
+    var cuentaRadar = null;
+    var cuentaMedias = null;
+    var lienzoConfeti = document.getElementById('lienzoConfeti');
+    var fotogramaConfeti = null;
+
+    // Cada campo con su mensaje, en el orden de la página: el foco va al primero que falle.
+    var CAMPOS_MISION = [
+      { clave: 'juego', control: campoJuego, mensaje: document.getElementById('errorJuego') },
+      { clave: 'puntuacion', control: campoPuntuacion, mensaje: document.getElementById('errorPuntuacion') },
+      { clave: 'peso', control: campoPeso, mensaje: document.getElementById('errorPeso') },
+      { clave: 'genero', control: selectorGenero, mensaje: document.getElementById('errorGenero') }
+    ];
+
+    // La nota se colorea con los mismos tramos que el rango.
+    var CLASES_NOTA = { ALTO: 'nota-verde', MEDIO: 'nota-amarilla', BAJO: 'nota-roja' };
+
+    // Si el género lo elige el usuario, el automático ya no lo pisa.
+    var generoElegidoAMano = false;
+    var temporizadorResaltado = null;
+
+    // Los totales viven en las variables del guion; la lógica los recibe y devuelve como objeto.
+    function leerTotales() {
+      return { suma: suma, contador: numeroPuntuaciones, sumaPonderada: sumaPonderada, sumaPesos: sumaPesos };
+    }
+
+    function guardarTotales(totales) {
+      suma = totales.suma;
+      numeroPuntuaciones = totales.contador;
+      sumaPonderada = totales.sumaPonderada;
+      sumaPesos = totales.sumaPesos;
+    }
+
+    // Imágenes: si una falla, queda un recuadro con la inicial, que sigue teniendo nombre accesible.
+    function mostrarRespaldo(recuadro) {
+      recuadro.classList.add('respaldo');
+      recuadro.setAttribute('role', 'img');
+      recuadro.setAttribute('aria-label', recuadro.dataset.descripcion);
+      recuadro.textContent = recuadro.dataset.inicial;
+    }
+
+    // Array.from no parte por la mitad los caracteres dobles, como los emojis.
+    function obtenerInicial(nombre) {
+      return (Array.from(nombre)[0] || '?').toUpperCase();
+    }
+
+    // El fallo de una imagen ya sustituida no debe tapar la nueva.
+    function vigilarImagen(imagen, recuadro) {
+      imagen.onerror = function () {
+        if (imagen.parentNode === recuadro) mostrarRespaldo(recuadro);
+      };
+    }
+
+    function ponerImagen(recuadro, archivo, descripcion, nombre) {
+      recuadro.dataset.descripcion = descripcion;
+      recuadro.dataset.inicial = obtenerInicial(nombre);
+      // Con el mismo archivo no se recarga (evita parpadeos al teclear); solo se actualizan los textos.
+      if (recuadro.dataset.archivo === archivo) {
+        if (recuadro.classList.contains('respaldo')) mostrarRespaldo(recuadro);
+        else recuadro.querySelector('img').alt = descripcion;
+        return;
+      }
+      // Con otro archivo se empieza de cero, por si el anterior había fallado.
+      recuadro.dataset.archivo = archivo;
+      recuadro.classList.remove('respaldo');
+      recuadro.removeAttribute('role');
+      recuadro.removeAttribute('aria-label');
+      var imagen = document.createElement('img');
+      imagen.alt = descripcion;
+      vigilarImagen(imagen, recuadro);
+      imagen.src = 'img_rpg/' + archivo;
+      recuadro.replaceChildren(imagen);
+    }
+
+    // Pintado: todo sale del estado. Los textos del usuario entran con textContent, nunca como HTML.
+    function crearElemento(etiqueta, clase, texto) {
+      var elemento = document.createElement(etiqueta);
+      elemento.className = clase;
+      elemento.textContent = texto || '';
+      return elemento;
+    }
+
+    function crearTarjetaMision(mision) {
+      var tarjeta = crearElemento('li', 'tarjeta-mision');
+      var recuadro = crearElemento('div', 'imagen');
+      ponerImagen(recuadro, mision.imagen, 'Emblema de ' + mision.nombre, mision.nombre);
+      var datos = crearElemento('div', 'datos-mision');
+      datos.append(
+        mision.nombre,
+        document.createElement('br'),
+        crearElemento('span', 'etiqueta-genero', mision.genero),
+        crearElemento('span', 'texto-secundario texto-12', 'Peso ' + formatearCorto(mision.peso))
+      );
+      var claseNota = CLASES_NOTA[obtenerRango(mision.puntuacion).texto];
+      tarjeta.append(recuadro, datos, crearElemento('span', 'nota ' + claseNota, formatearCorto(mision.puntuacion)));
+      return tarjeta;
+    }
+
+    // Ficha de misión en el tooltip común. La copia oculta la describe a los lectores sin depender de él.
+    function conectarFichaMision(elemento, contenedorDescripcion, idDescripcion, mision) {
+      elemento.lineasAyuda = describirFichaMision(mision, leerTotales());
+      var descripcion = crearElemento('span', '', elemento.lineasAyuda.slice(1).join('. '));
+      descripcion.id = idDescripcion;
+      descripcion.hidden = true;
+      contenedorDescripcion.append(descripcion);
+      elemento.tabIndex = 0;
+      elemento.setAttribute('aria-describedby', idDescripcion);
+      conectarAyuda(elemento);
+    }
+
+    function pintarMisiones() {
+      listaMisiones.replaceChildren.apply(listaMisiones, misiones.map(function (mision, posicion) {
+        var tarjeta = crearTarjetaMision(mision);
+        conectarFichaMision(tarjeta, tarjeta, 'fichaTarjeta-' + posicion, mision);
+        return tarjeta;
+      }));
+      document.getElementById('textoSinMisiones').hidden = misiones.length > 0;
+    }
+
+    // Movimiento: las animaciones por JS no obedecen al CSS, así que cada una pregunta aquí.
+    function hayMovimientoReducido() {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    // Animación nativa de un solo uso: no se repite al ocultar y volver a mostrar el elemento.
+    function animarElemento(elemento, fotogramas, opciones) {
+      return hayMovimientoReducido() ? null : elemento.animate(fotogramas, opciones);
+    }
+
+    // Lleva unos números de "desde" a "hasta" frenando al final. Sin animar (o con movimiento reducido)
+    // pinta ya el destino. Devuelve cómo cancelarla, para que dos cuentas no se pisen.
+    function contarHasta(desde, hasta, animar, pintar) {
+      if (!animar || hayMovimientoReducido()) {
+        pintar(hasta);
+        return null;
+      }
+      var inicio = null;
+      var fotograma = requestAnimationFrame(function avanzar(instante) {
+        if (inicio === null) inicio = instante;
+        var fraccion = Math.min(1, (instante - inicio) / DURACION_CAMBIO);
+        pintar(interpolarValores(desde, hasta, 1 - Math.pow(1 - fraccion, 3)));
+        if (fraccion < 1) fotograma = requestAnimationFrame(avanzar);
+      });
+      return function () { cancelAnimationFrame(fotograma); };
+    }
+
+    function pintarMedias(medias) {
+      mediasMostradas = medias;
+      document.getElementById('valorMedia').textContent = formatearCifra(medias[0]);
+      document.getElementById('valorMediaPonderada').textContent = formatearCifra(medias[1]);
+    }
+
+    function pintarResultados(animar) {
+      var totales = leerTotales();
+      var media = calcularMedia(totales);
+      if (cuentaMedias) cuentaMedias();
+      cuentaMedias = contarHasta(mediasMostradas, [media, calcularMediaPonderada(totales)], animar, pintarMedias);
+
+      var rango = obtenerRango(media);
+      var imagenRango = document.getElementById('imagenRango');
+      imagenRango.hidden = rango === null;
+      if (rango !== null) ponerImagen(imagenRango, rango.imagen, 'Rango ' + rango.texto, rango.texto);
+      document.getElementById('textoRango').textContent = rango === null ? '—' : rango.texto;
+      document.getElementById('fraseRango').textContent = rango === null ? '' : rango.frase;
+
+      var lineaPesos = document.getElementById('lineaPesos');
+      lineaPesos.textContent = fraseAjustePesos(totales);
+      lineaPesos.hidden = !hayPesosAjustados(totales);
+    }
+
+    // Al subir de nivel la barra se llena desde cero: partir del ancho anterior la haría retroceder.
+    function pintarBarraXp(porcentaje, animar, subeNivel) {
+      var relleno = document.getElementById('rellenoXp');
+      var anchoAnterior = subeNivel ? '0%' : relleno.style.width || '0%';
+      relleno.getAnimations().forEach(function (animacion) { animacion.cancel(); });
+      relleno.style.width = porcentaje + '%';
+      if (animar) {
+        animarElemento(relleno, [{ width: anchoAnterior }, { width: porcentaje + '%' }],
+          { duration: DURACION_CAMBIO, easing: 'ease-out' });
+      }
+    }
+
+    // "transicion" es 'alta' (se anima todo), 'radar' (solo el polígono) o nada (carga, importación…).
+    function pintarPersonaje(transicion) {
+      var progreso = calcularNivel(calcularXpTotal(misiones));
+      var textoNivel = document.getElementById('nivelActual');
+      var subeNivel = progreso.nivel > Number(textoNivel.textContent);
+      textoNivel.textContent = progreso.nivel;
+
+      // En el nivel máximo no hay siguiente: la barra se queda llena.
+      var maximoBarra = progreso.esMaximo ? 100 : progreso.xpDelNivel;
+      var valorBarra = progreso.esMaximo ? 100 : progreso.xpEnNivel;
+      var textoXp = progreso.esMaximo ? 'Nivel máximo' : progreso.xpEnNivel + ' / ' + progreso.xpDelNivel + ' XP';
+      document.getElementById('textoXp').textContent = textoXp;
+      var barraXp = document.getElementById('barraXp');
+      barraXp.setAttribute('aria-valuemax', maximoBarra);
+      barraXp.setAttribute('aria-valuenow', valorBarra);
+      barraXp.setAttribute('aria-valuetext', textoXp);
+      pintarBarraXp(valorBarra / maximoBarra * 100, transicion === 'alta', subeNivel);
+
+      var atributos = calcularAtributos(misiones);
+      pintarRadar(atributos, transicion !== undefined);
+      var clase = obtenerClase(misiones.length, atributos);
+      botonNombre.textContent = nombrePersonaje;
+      document.getElementById('claseActual').textContent = clase.nombre;
+      ponerImagen(document.getElementById('retratoClase'), clase.imagen, 'Retrato de la clase ' + clase.nombre, clase.nombre);
+    }
+
+    // Tooltip: cada origen guarda sus líneas en "lineasAyuda"; así un repintado actualiza el que esté abierto.
+    function mostrarAyuda(origen) {
+      clearTimeout(temporizadorAyuda);
+      origenAyuda = origen;
+      ayudaFlotante.replaceChildren.apply(ayudaFlotante, origen.lineasAyuda.map(function (linea) {
+        return crearElemento('p', '', linea);
+      }));
+      // Se mide desde la esquina para que el ancho no dependa de la posición anterior.
+      ayudaFlotante.style.left = '0';
+      ayudaFlotante.style.top = '0';
+      ayudaFlotante.hidden = false;
+      colocarAyuda();
+    }
+
+    // Debajo del origen (o encima si no cabe) y siempre dentro del ancho visible, con 8 px de margen.
+    function colocarAyuda() {
+      var zona = origenAyuda.getBoundingClientRect();
+      var anchoVisible = document.documentElement.clientWidth;
+      var altoVisible = document.documentElement.clientHeight;
+      var izquierda = zona.left + zona.width / 2 - ayudaFlotante.offsetWidth / 2;
+      izquierda = Math.max(8, Math.min(izquierda, anchoVisible - ayudaFlotante.offsetWidth - 8));
+      var arriba = zona.bottom + 6;
+      var arribaAlternativo = zona.top - ayudaFlotante.offsetHeight - 6;
+      if (arriba + ayudaFlotante.offsetHeight > altoVisible - 8 && arribaAlternativo >= 8) arriba = arribaAlternativo;
+      ayudaFlotante.style.left = (izquierda + window.scrollX) + 'px';
+      ayudaFlotante.style.top = (arriba + window.scrollY) + 'px';
+    }
+
+    function ocultarAyuda() {
+      clearTimeout(temporizadorAyuda);
+      origenAyuda = null;
+      ayudaFlotante.hidden = true;
+    }
+
+    // La pequeña espera deja llevar el puntero hasta el tooltip sin que desaparezca.
+    function ocultarAyudaEnBreve() {
+      clearTimeout(temporizadorAyuda);
+      temporizadorAyuda = setTimeout(ocultarAyuda, 150);
+    }
+
+    // "click" cubre el toque en móvil, donde no todos los navegadores dan el foco al pulsar.
+    function conectarAyuda(origen) {
+      ['pointerenter', 'focus', 'click'].forEach(function (tipoEvento) {
+        origen.addEventListener(tipoEvento, function () { mostrarAyuda(origen); });
+      });
+      origen.addEventListener('pointerleave', ocultarAyudaEnBreve);
+      origen.addEventListener('blur', ocultarAyuda);
+    }
+
+    function crearElementoSvg(etiqueta, atributos) {
+      var elemento = document.createElementNS('http://www.w3.org/2000/svg', etiqueta);
+      Object.keys(atributos).forEach(function (nombre) { elemento.setAttribute(nombre, atributos[nombre]); });
+      return elemento;
+    }
+
+    // Radar: se monta una sola vez; luego solo cambian atributos y textos, para no perder el foco
+    // y porque se anima siempre el mismo polígono.
+    function crearRadar() {
+      var radar = document.getElementById('radarAtributos');
+      [25, 50, 75, 100].forEach(function (anillo) {
+        var puntos = calcularPuntosRadar(ATRIBUTOS.map(function () { return anillo; }));
+        radar.append(crearElementoSvg('polygon', { 'class': 'radar-anillo', points: puntos }));
+      });
+      poligonoRadar = crearElementoSvg('polygon', { id: 'poligonoRadar', 'class': 'radar-poligono' });
+      radar.append(poligonoRadar);
+
+      // Posición de cada etiqueta (la del mockup), en el orden de ATRIBUTOS.
+      var posiciones = [[160, 28], [283, 108], [230, 238], [90, 238], [37, 108]];
+      verticesRadar = ATRIBUTOS.map(function (atributo, indice) {
+        var x = posiciones[indice][0];
+        var y = posiciones[indice][1];
+        var grupo = crearElementoSvg('g', { 'class': 'radar-vertice', tabindex: '0', role: 'img', 'data-atributo': atributo.clave });
+        var zona = crearElementoSvg('rect', { x: x - 36, y: y - 15, width: 72, height: 37, rx: 8 });
+        var texto = crearElementoSvg('text', { x: x, y: y });
+        var lineaNombre = crearElementoSvg('tspan', { x: x });
+        var lineaValor = crearElementoSvg('tspan', { x: x, dy: 15 });
+        lineaNombre.textContent = atributo.nombre;
+        texto.append(lineaNombre, lineaValor);
+        grupo.append(zona, texto);
+        conectarAyuda(grupo);
+        radar.append(grupo);
+        return { grupo: grupo, lineaValor: lineaValor };
+      });
+    }
+
+    function pintarPoligonoRadar(valores) {
+      radarMostrado = valores;
+      poligonoRadar.setAttribute('points', calcularPuntosRadar(valores));
+    }
+
+    function pintarRadar(atributos, animar) {
+      if (cuentaRadar) cuentaRadar();
+      cuentaRadar = contarHasta(radarMostrado, atributos.map(function (atributo) { return atributo.valor; }),
+        animar, pintarPoligonoRadar);
+      atributos.forEach(function (atributo, indice) {
+        var vertice = verticesRadar[indice];
+        vertice.lineaValor.textContent = atributo.sinDatos ? 'sin datos' : redondearAtributo(atributo.valor);
+        vertice.grupo.lineasAyuda = describirVerticeRadar(atributo, juegosQueMasAportan(misiones, atributo.clave));
+        vertice.grupo.setAttribute('aria-label', vertice.grupo.lineasAyuda.join('. '));
+      });
+    }
+
+    // Logros: los botones también se crean una vez; el estado y la condición van además en texto para lectores.
+    function crearRejillaLogros() {
+      insigniasLogros = LOGROS.map(function (logro) {
+        var boton = crearElemento('button', 'logro');
+        boton.type = 'button';
+        boton.dataset.logro = logro.id;
+        var icono = crearElementoSvg('svg', { 'aria-hidden': 'true' });
+        icono.append(crearElementoSvg('use', { href: '#icono-' + logro.id }));
+        var nombre = crearElemento('span', 'nombre-logro');
+        var estado = crearElemento('span', 'solo-lector');
+        var condicion = crearElemento('span', '');
+        condicion.id = 'condicion-' + logro.id;
+        condicion.hidden = true;
+        boton.setAttribute('aria-describedby', condicion.id);
+        boton.append(icono, nombre, estado, condicion);
+        conectarAyuda(boton);
+        document.getElementById('rejillaLogros').append(boton);
+        return { logro: logro, boton: boton, nombre: nombre, estado: estado, condicion: condicion };
+      });
+    }
+
+    function pintarLogros() {
+      insigniasLogros.forEach(function (insignia) {
+        var descripcion = describirLogro(insignia.logro, logrosGanados);
+        var desbloqueado = logrosGanados.includes(insignia.logro.id);
+        insignia.boton.classList.toggle('desbloqueado', desbloqueado);
+        if (!desbloqueado) insignia.boton.classList.remove('iluminado');
+        insignia.nombre.textContent = descripcion.nombre;
+        insignia.estado.textContent = desbloqueado ? ', desbloqueado' : ', bloqueado';
+        insignia.condicion.textContent = descripcion.condicion;
+        insignia.boton.lineasAyuda = [descripcion.nombre, descripcion.condicion];
+      });
+      document.getElementById('contadorLogros').textContent = logrosGanados.length;
+    }
+
+    // Vista tabla: el guion pide concatenar el HTML y pintarlo con innerHTML, así que todo texto se escapa.
+    // La imagen no lleva "onerror" en el HTML: el respaldo se engancha después desde JS.
+    function crearHtmlImagen(clase, archivo, descripcion, nombre) {
+      return '<div class="' + clase + '" data-descripcion="' + escaparHtml(descripcion) +
+        '" data-inicial="' + escaparHtml(obtenerInicial(nombre)) + '">' +
+        '<img src="img_rpg/' + escaparHtml(archivo) + '" alt="' + escaparHtml(descripcion) + '"></div>';
+    }
+
+    function crearHtmlFilaResumen() {
+      var totales = leerTotales();
+      var rango = obtenerRango(calcularMedia(totales));
+      return '<tr class="fila-resumen"><td colspan="4"><div class="resumen">' +
+        crearHtmlImagen('imagen imagen-72', rango.imagen, 'Rango ' + rango.texto, rango.texto) +
+        '<b class="cifra texto-oro">' + escaparHtml(rango.texto) + '</b>' +
+        '<span>Media ' + formatearCifra(calcularMedia(totales)) + '</span>' +
+        '<span>Media ponderada ' + formatearCifra(calcularMediaPonderada(totales)) + '</span>' +
+        '</div></td></tr>';
+    }
+
+    // Sin misiones no hay tabla: queda solo el texto vacío, igual que en la Vista pergamino.
+    function pintarTabla() {
+      variableFilas = '';
+      misiones.forEach(function (mision) {
+        var claseNota = CLASES_NOTA[obtenerRango(mision.puntuacion).texto];
+        variableFilas += '<tr><td>' +
+          crearHtmlImagen('imagen', mision.imagen, 'Emblema de ' + mision.nombre, mision.nombre) +
+          '</td><td>' + escaparHtml(mision.nombre) +
+          '</td><td class="' + claseNota + '">' + formatearCifra(mision.puntuacion) +
+          '</td><td>' + formatearCorto(mision.peso) + '</td></tr>';
+      });
+      contenedorTabla.innerHTML = misiones.length === 0 ? '' :
+        '<table><thead><tr><th scope="col">Imagen</th><th scope="col">Juego</th>' +
+        '<th scope="col">Puntuación</th><th scope="col">Peso</th></tr></thead>' +
+        '<tbody>' + variableFilas + crearHtmlFilaResumen() + '</tbody></table>';
+      contenedorTabla.querySelectorAll('img').forEach(function (imagen) {
+        vigilarImagen(imagen, imagen.parentNode);
+      });
+      // La fila de resumen queda fuera: solo hay ficha en las filas de misión.
+      var filas = contenedorTabla.querySelectorAll('tbody tr:not(.fila-resumen)');
+      filas.forEach(function (fila, posicion) {
+        conectarFichaMision(fila, fila.cells[0], 'fichaFila-' + posicion, misiones[posicion]);
+      });
+    }
+
+    function pintarVista() {
+      var esTabla = vistaActual === 'tabla';
+      listaMisiones.hidden = esTabla;
+      contenedorTabla.hidden = !esTabla;
+      botonVistaPergamino.setAttribute('aria-pressed', !esTabla);
+      botonVistaTabla.setAttribute('aria-pressed', esTabla);
+    }
+
+    function cambiarVista(vista) {
+      vistaActual = vista;
+      pintarVista();
+      guardarFicha();
+    }
+
+    // Único punto de repintado de la ficha.
+    function pintarFicha(transicion) {
+      pintarMisiones();
+      pintarTabla();
+      pintarVista();
+      pintarResultados(transicion === 'alta');
+      pintarPersonaje(transicion);
+      pintarLogros();
+      // Un tooltip abierto (p. ej. al deshacer con Ctrl+Z) no puede quedarse con cifras viejas.
+      // Las tarjetas y filas se recrean: si su origen ya no está en la página, se cierra.
+      if (origenAyuda && origenAyuda.isConnected) mostrarAyuda(origenAyuda);
+      else ocultarAyuda();
+    }
+
+    // Formulario: vista previa y género automático según lo que se escribe.
+    function pintarVistaPrevia() {
+      var juego = reconocerJuego(campoJuego.value);
+      var descripcion = juego.nombre ? 'Emblema de ' + juego.nombre : 'Emblema del juego';
+      ponerImagen(vistaPrevia, juego.imagen, descripcion, juego.nombre);
+    }
+
+    function alEscribirJuego() {
+      // Un juego desconocido tiene género vacío, así que también retira el automático anterior.
+      if (!generoElegidoAMano) selectorGenero.value = reconocerJuego(campoJuego.value).genero;
+      pintarVistaPrevia();
+    }
+
+    // Errores: cada llamada pone o limpia todos los campos a la vez.
+    function marcarErrores(errores) {
+      CAMPOS_MISION.forEach(function (campo) {
+        var textoError = errores[campo.clave] || '';
+        campo.control.closest('.campo').classList.toggle('con-error', textoError !== '');
+        campo.control.setAttribute('aria-invalid', textoError !== '');
+        campo.mensaje.textContent = textoError;
+      });
+      var primerErroneo = CAMPOS_MISION.find(function (campo) { return errores[campo.clave]; });
+      if (primerErroneo) primerErroneo.control.focus();
+    }
+
+    // Tarjetas o filas de la vista que se está viendo (en la tabla, la de resumen va al final).
+    function obtenerElementosMision() {
+      return vistaActual === 'tabla' ? contenedorTabla.querySelectorAll('tbody tr') : listaMisiones.children;
+    }
+
+    // Señala un rato la tarjeta (o la fila, en la Vista tabla) repetida y lleva la página hasta ella.
+    function resaltarTarjeta(posicion) {
+      var elementos = obtenerElementosMision();
+      var tarjeta = elementos[posicion];
+      clearTimeout(temporizadorResaltado);
+      Array.from(elementos).forEach(function (otra) { otra.classList.remove('resaltada'); });
+      tarjeta.classList.add('resaltada');
+      temporizadorResaltado = setTimeout(function () { tarjeta.classList.remove('resaltada'); }, 2500);
+      // Tres parpadeos dorados; el borde de "resaltada" queda después y es lo único con movimiento reducido.
+      animarElemento(tarjeta, [{ backgroundColor: 'rgba(242, 196, 109, .35)', offset: .5 }],
+        { duration: 500, iterations: 3 });
+      tarjeta.scrollIntoView({ behavior: hayMovimientoReducido() ? 'auto' : 'smooth', block: 'nearest' });
+    }
+
+    function animarEntradaMision() {
+      animarElemento(obtenerElementosMision()[misiones.length - 1],
+        [{ opacity: 0, transform: 'translateX(-32px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 400, easing: 'ease-out' });
+    }
+
+    function temblarCampos(errores) {
+      CAMPOS_MISION.filter(function (campo) { return errores[campo.clave]; }).forEach(function (campo) {
+        animarElemento(campo.control.closest('.campo'), [0, -8, 8, -5, 5, 0].map(function (desplazamiento) {
+          return { transform: 'translateX(' + desplazamiento + 'px)' };
+        }), { duration: 350 });
+      });
+    }
+
+    // Deshacer: el estado y la lista cambian al instante; lo que se desvanece es una copia suelta, así
+    // varios deshacer seguidos no se estorban. Se llama antes de repintar, con la original aún en su sitio.
+    function desvanecerCopiaMision(posicion) {
+      if (hayMovimientoReducido()) return;
+      var original = obtenerElementosMision()[posicion];
+      var zona = original.getBoundingClientRect();
+      var copia = original.cloneNode(true);
+      // La copia no puede repetir ids ni recibir el foco.
+      copia.querySelectorAll('[id]').forEach(function (repetido) { repetido.remove(); });
+      copia.removeAttribute('tabindex');
+      copia.removeAttribute('aria-describedby');
+      if (copia.tagName === 'TR') {
+        // Una fila suelta necesita su tabla y los anchos que tenían las columnas.
+        Array.from(original.cells).forEach(function (celda, columna) {
+          copia.cells[columna].style.width = celda.getBoundingClientRect().width + 'px';
+        });
+        var tabla = document.createElement('table');
+        tabla.createTBody().append(copia);
+        copia = tabla;
+      }
+      copia.classList.add('fantasma');
+      copia.setAttribute('aria-hidden', 'true');
+      copia.inert = true;
+      copia.style.left = (zona.left + window.scrollX) + 'px';
+      copia.style.top = (zona.top + window.scrollY) + 'px';
+      copia.style.width = zona.width + 'px';
+      document.body.append(copia);
+      copia.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(32px)' }],
+        { duration: 400, fill: 'forwards' }).onfinish = function () { copia.remove(); };
+    }
+
+    // Confeti: unos papelitos que caen unos segundos; al acabar o al cerrar la ventana no queda nada.
+    function lanzarConfeti() {
+      detenerConfeti();
+      if (hayMovimientoReducido()) return;
+      lienzoConfeti.hidden = false;
+      lienzoConfeti.width = window.innerWidth;
+      lienzoConfeti.height = window.innerHeight;
+      var pincel = lienzoConfeti.getContext('2d');
+      var colores = ['#f2c46d', '#86efac', '#fde047', '#fca5a5', '#efe6d6'];
+      var papelitos = Array.from({ length: 150 }, function (_, indice) {
+        return {
+          x: Math.random() * lienzoConfeti.width,
+          y: -Math.random() * lienzoConfeti.height * .6,
+          velocidadX: Math.random() * 80 - 40,
+          velocidadY: lienzoConfeti.height * (.35 + Math.random() * .35),
+          giro: Math.random() * 6,
+          color: colores[indice % colores.length]
+        };
+      });
+      var inicio = null;
+      fotogramaConfeti = requestAnimationFrame(function dibujar(instante) {
+        if (inicio === null) inicio = instante;
+        var segundos = (instante - inicio) / 1000;
+        if (segundos >= 3) {
+          detenerConfeti();
+          return;
+        }
+        pincel.clearRect(0, 0, lienzoConfeti.width, lienzoConfeti.height);
+        // El último medio segundo se apaga poco a poco.
+        pincel.globalAlpha = Math.min(1, (3 - segundos) * 2);
+        papelitos.forEach(function (papelito) {
+          pincel.fillStyle = papelito.color;
+          // El alto que oscila imita el papel girando mientras cae.
+          pincel.fillRect(papelito.x + papelito.velocidadX * segundos, papelito.y + papelito.velocidadY * segundos,
+            8, 3 + 9 * Math.abs(Math.sin(papelito.giro + segundos * 6)));
+        });
+        fotogramaConfeti = requestAnimationFrame(dibujar);
+      });
+    }
+
+    function detenerConfeti() {
+      cancelAnimationFrame(fotogramaConfeti);
+      fotogramaConfeti = null;
+      lienzoConfeti.getContext('2d').clearRect(0, 0, lienzoConfeti.width, lienzoConfeti.height);
+      lienzoConfeti.hidden = true;
+    }
+
+    function limpiarFormulario() {
+      formularioMision.reset();
+      generoElegidoAMano = false;
+      pintarVistaPrevia();
+      campoJuego.focus();
+    }
+
+    // Alta: primero se valida todo y se buscan duplicados; solo entonces cambia el estado.
+    function agregarMision(eventoEnvio) {
+      eventoEnvio.preventDefault();
+      var resultado = validarMision({
+        juego: campoJuego.value.trim(),
+        puntuacion: campoPuntuacion.value.trim(),
+        peso: campoPeso.value.trim(),
+        genero: selectorGenero.value
+      });
+      marcarErrores(resultado.errores);
+      if (resultado.mision === null) {
+        responder('error', resultado.errores);
+        return;
+      }
+
+      var repetida = buscarDuplicado(resultado.mision.nombre, misiones);
+      if (repetida) {
+        marcarErrores({ juego: mensajeDuplicado(repetida.nombre) });
+        resaltarTarjeta(misiones.indexOf(repetida));
+        responder('duplicado');
+        return;
+      }
+
+      // El resumen se calcula antes de añadirla, porque compara el antes con el después.
+      var resumen = resumirAlta(misiones, resultado.mision, logrosGanados);
+      misiones.push(resultado.mision);
+      guardarTotales(sumarMision(leerTotales(), resultado.mision));
+      logrosGanados = resumen.logros;
+      guardarFicha();
+      pintarFicha('alta');
+      // Deja el foco en Juego, que es donde lo devolverá la ventana al cerrarse.
+      limpiarFormulario();
+      responder('moneda');
+      celebrarAlta(resumen, resultado.mision);
+    }
+
+    // Sonido: el contexto no existe hasta que el usuario hace algo (normas del navegador). Sin Web Audio,
+    // o si falla, la página sigue igual: todo va en try.
+    var contextoAudio = null;
+    var sonidoActual = null; // { nombre, salida, fin }: lo último programado, para poder cortarlo.
+
+    function prepararAudio() {
+      try {
+        if (contextoAudio === null) {
+          var ConstructorAudio = window.AudioContext || window.webkitAudioContext;
+          contextoAudio = new ConstructorAudio();
+        }
+        if (contextoAudio.state === 'suspended') contextoAudio.resume().catch(function () {});
+      } catch (errorAudio) {
+        // Sin sonido.
+      }
+    }
+
+    // Cada sonido sale por su propio nodo: desconectarlo lo calla entero, también lo aún no sonado.
+    function detenerSonido() {
+      if (sonidoActual) sonidoActual.salida.disconnect();
+      sonidoActual = null;
+    }
+
+    function programarNotas(sonido, salida, comienzo) {
+      sonido.notas.forEach(function (nota) {
+        var inicio = comienzo + nota[1];
+        var fin = inicio + nota[2];
+        var oscilador = contextoAudio.createOscillator();
+        var volumenNota = contextoAudio.createGain();
+        oscilador.type = sonido.onda;
+        oscilador.frequency.setValueAtTime(nota[0], inicio);
+        if (nota[3]) oscilador.frequency.exponentialRampToValueAtTime(nota[3], fin);
+        // Se apaga poco a poco para que no chasquee.
+        volumenNota.gain.setValueAtTime(sonido.volumen, inicio);
+        volumenNota.gain.exponentialRampToValueAtTime(0.001, fin);
+        oscilador.connect(volumenNota).connect(salida);
+        oscilador.start(inicio);
+        oscilador.stop(fin);
+      });
+    }
+
+    // Un sonido nuevo sustituye al anterior (así la fanfarria tapa la moneda del mismo alta). La excepción es la
+    // campanita: espera a que acabe la moneda y, si ya hay una en marcha, no se repite.
+    function tocarSonido(nombre) {
+      if (!sonidoActivado) return;
+      prepararAudio();
+      if (contextoAudio === null) return;
+      try {
+        var ahora = contextoAudio.currentTime;
+        var enMarcha = sonidoActual && ahora < sonidoActual.fin ? sonidoActual.nombre : null;
+        var esCampanita = nombre === 'campanita';
+        if (esCampanita && enMarcha === 'campanita') return;
+        // El pequeño margen permite sustituirlo en el mismo instante sin que llegue a oírse.
+        var comienzo = ahora + 0.03;
+        var salida;
+        if (esCampanita && enMarcha === 'moneda') {
+          comienzo = sonidoActual.fin;
+          salida = sonidoActual.salida;
+        } else {
+          detenerSonido();
+          salida = contextoAudio.createGain();
+          salida.connect(contextoAudio.destination);
+        }
+        programarNotas(SONIDOS[nombre], salida, comienzo);
+        sonidoActual = { nombre: nombre, salida: salida, fin: comienzo + duracionSonido(SONIDOS[nombre]) };
+      } catch (errorAudio) {
+        // Sin sonido.
+      }
+    }
+
+    // Punto único de enganche para sonidos y animaciones. "respuesta" es 'moneda', 'error',
+    // 'duplicado', 'nivel', 'logro', 'clase', 'deshacer', 'reinicio' o 'konami'. En 'deshacer' y 'reinicio' se llama
+    // antes de repintar, para que lo que va a salir siga en la página; en el resto, con la página ya al día.
+    // El parpadeo del duplicado va en resaltarTarjeta y el destello del Konami, en mostrarDestello.
+    // "errores" solo llega con 'error': dice qué campos tiemblan.
+    function responder(respuesta, errores) {
+      tocarSonido(SONIDO_DE_RESPUESTA[respuesta]);
+      if (respuesta === 'moneda') animarEntradaMision();
+      if (respuesta === 'error') temblarCampos(errores);
+      if (respuesta === 'nivel') lanzarConfeti();
+      // Al deshacer, las misiones ya no incluyen la quitada: su posición era la del final.
+      if (respuesta === 'deshacer') desvanecerCopiaMision(misiones.length);
+      if (respuesta === 'reinicio') {
+        animarElemento(document.querySelector('main'), [{ opacity: .15 }, { opacity: 1 }],
+          { duration: DURACION_CAMBIO, easing: 'ease-in' });
+      }
+    }
+
+    // Con subida de nivel, la ventana lo cuenta todo y no hay avisos; sin ella, un aviso por novedad.
+    function celebrarAlta(resumen, mision) {
+      if (resumen.subeNivel) {
+        mostrarVentanaNivel(resumen, mision);
+        responder('nivel');
+        return;
+      }
+      resumen.logrosNuevos.forEach(function (idLogro) {
+        var insignia = insigniasLogros.find(function (candidata) { return candidata.logro.id === idLogro; });
+        mostrarAviso('Logro desbloqueado: ' + insignia.logro.nombre);
+        iluminarInsignia(insignia);
+        responder('logro');
+      });
+      if (resumen.claseNueva) {
+        mostrarAviso('Tu clase cambia: ' + resumen.claseAnterior.nombre + ' → ' + resumen.claseNueva.nombre);
+        responder('clase');
+      }
+    }
+
+    // La luz dura lo mismo que el aviso.
+    function iluminarInsignia(insignia) {
+      clearTimeout(insignia.temporizadorLuz);
+      insignia.boton.classList.add('iluminado');
+      insignia.temporizadorLuz = setTimeout(function () { insignia.boton.classList.remove('iluminado'); }, 4000);
+    }
+
+    function crearPremio(idLogro) {
+      var logro = LOGROS.find(function (candidato) { return candidato.id === idLogro; });
+      var premio = crearElemento('div', 'premio');
+      premio.append(
+        crearElemento('p', 'mayusculas', 'Logro desbloqueado'),
+        crearElemento('p', 'nombre-premio', logro.nombre),
+        crearElemento('p', 'texto-13 texto-secundario', logro.condicion)
+      );
+      return premio;
+    }
+
+    function mostrarVentanaNivel(resumen, mision) {
+      document.getElementById('xpSubida').textContent =
+        '+' + resumen.xpGanada + ' XP · ' + mision.nombre + ' ' + formatearCorto(mision.puntuacion);
+      document.getElementById('nivelAntiguo').textContent = resumen.nivelAnterior;
+      document.getElementById('nivelNuevo').textContent = resumen.nivelNuevo;
+      document.getElementById('nivelesLector').textContent =
+        'Pasas del nivel ' + resumen.nivelAnterior + ' al nivel ' + resumen.nivelNuevo + '.';
+
+      var listaPuntos = document.getElementById('puntosSubida');
+      listaPuntos.replaceChildren.apply(listaPuntos, resumen.puntosGanados.map(function (atributo) {
+        var elemento = crearElemento('li', '', atributo.nombre + ' ');
+        elemento.append(crearElemento('b', '', '+' + atributo.puntos));
+        return elemento;
+      }));
+      listaPuntos.hidden = resumen.puntosGanados.length === 0;
+
+      var cajaLogros = document.getElementById('logrosSubida');
+      cajaLogros.replaceChildren.apply(cajaLogros, resumen.logrosNuevos.map(crearPremio));
+
+      var cajaClase = document.getElementById('claseSubida');
+      var textoCambio = document.getElementById('textoCambioClase');
+      cajaClase.hidden = resumen.claseNueva === null;
+      textoCambio.textContent = '';
+      if (resumen.claseNueva) {
+        var nombreClase = resumen.claseNueva.nombre;
+        ponerImagen(document.getElementById('retratoSubida'), resumen.claseNueva.imagen,
+          'Retrato de la clase ' + nombreClase, nombreClase);
+        textoCambio.textContent = resumen.claseAnterior.nombre + ' → ' + nombreClase;
+      }
+
+      abrirVentana(ventanaNivel, document.getElementById('botonContinuar'));
+      // Si no cabe entera, se empieza a leer por arriba aunque el foco esté en el botón del final.
+      ventanaNivel.scrollTop = 0;
+    }
+
+    // Enter cierra desde cualquier punto de la ventana, pero no la repetición de una tecla que sigue pulsada
+    // desde el envío del formulario.
+    function alTeclearEnVentanaNivel(eventoTecla) {
+      if (eventoTecla.key !== 'Enter') return;
+      eventoTecla.preventDefault();
+      if (!eventoTecla.repeat) ventanaNivel.close();
+    }
+
+    // Avisos: se apilan como mucho 3 (sale el más antiguo) y cada uno dura 4 segundos.
+    function mostrarAviso(texto) {
+      var aviso = crearElemento('div', 'aviso', texto);
+      regionAvisos.append(aviso);
+      while (regionAvisos.children.length > 3) regionAvisos.firstElementChild.remove();
+      setTimeout(function () { aviso.remove(); }, 4000);
+    }
+
+    // Ventanas: showModal ya pone el velo, cierra con Esc y desactiva el resto de la página.
+    // Aun así deja que Tab salte a la barra del navegador, por eso se cierra el ciclo a mano.
+    function atraparFoco(eventoTecla) {
+      if (eventoTecla.key !== 'Tab') return;
+      var controles = eventoTecla.currentTarget.querySelectorAll('button, input, select, textarea, a[href]');
+      var primero = controles[0];
+      var ultimo = controles[controles.length - 1];
+      if (document.activeElement === (eventoTecla.shiftKey ? primero : ultimo)) {
+        eventoTecla.preventDefault();
+        (eventoTecla.shiftKey ? ultimo : primero).focus();
+      }
+    }
+
+    function abrirVentana(ventana, controlInicial) {
+      var elementoOrigen = document.activeElement;
+      ventana.onkeydown = atraparFoco;
+      ventana.addEventListener('close', function () { elementoOrigen.focus(); }, { once: true });
+      ventana.showModal();
+      controlInicial.focus();
+    }
+
+    // Deshacer: los totales se recalculan (restar decimales arrastra errores) y los logros se conservan.
+    function deshacerMision() {
+      if (misiones.length === 0) {
+        mostrarAviso('No hay misiones que deshacer.');
+        return;
+      }
+      var nivelAnterior = calcularNivel(calcularXpTotal(misiones)).nivel;
+      var misionQuitada = misiones.pop();
+      guardarTotales(calcularTotales(misiones));
+      guardarFicha();
+      responder('deshacer');
+      pintarFicha('radar');
+      mostrarAviso('Misión deshecha: ' + misionQuitada.nombre);
+      var nivelNuevo = calcularNivel(calcularXpTotal(misiones)).nivel;
+      if (nivelNuevo < nivelAnterior) mostrarAviso('Bajas al nivel ' + nivelNuevo);
+    }
+
+    // Ctrl+Z (o Cmd+Z): en los campos de texto se respeta el deshacer del navegador.
+    function alPulsarAtajo(eventoTecla) {
+      var esAtajo = (eventoTecla.ctrlKey || eventoTecla.metaKey) && !eventoTecla.shiftKey && !eventoTecla.altKey &&
+        eventoTecla.key.toLowerCase() === 'z';
+      if (!esAtajo || document.querySelector('dialog[open]') || esCampoDeTexto(eventoTecla.target)) return;
+      eventoTecla.preventDefault();
+      deshacerMision();
+    }
+
+    function esCampoDeTexto(destino) {
+      return destino.isContentEditable || destino.matches('textarea, select, input:not([type="range"])');
+    }
+
+    // Konami: en un campo o con una ventana abierta se empieza de cero. Mayús y las teclas mantenidas
+    // no cuentan, para poder escribir B y A en mayúscula.
+    function alTeclearKonami(eventoTecla) {
+      if (document.querySelector('dialog[open]') || esCampoDeTexto(eventoTecla.target)) {
+        teclasKonami = [];
+        return;
+      }
+      if (eventoTecla.repeat || eventoTecla.ctrlKey || eventoTecla.metaKey || eventoTecla.altKey ||
+        eventoTecla.key === 'Shift' || eventoTecla.key === 'CapsLock') return;
+      var avance = avanzarKonami(teclasKonami, eventoTecla.key);
+      teclasKonami = avance.teclas;
+      if (avance.completado) activarCodigoAncestral();
+    }
+
+    // El destello y la melodía se repiten siempre; el aviso, solo al ganar el logro.
+    function activarCodigoAncestral() {
+      var resultado = desbloquearCodigoAncestral(logrosGanados);
+      mostrarDestello();
+      if (resultado.nuevos.length > 0) {
+        logrosGanados = resultado.logros;
+        guardarFicha();
+        pintarLogros();
+        var insignia = insigniasLogros.find(function (candidata) { return candidata.logro.id === ID_LOGRO_SECRETO; });
+        mostrarAviso('Logro desbloqueado: ' + insignia.logro.nombre);
+        iluminarInsignia(insignia);
+        // Si el tooltip abierto era el de la insignia, deja de decir "Secreto".
+        if (origenAyuda) mostrarAyuda(origenAyuda);
+      }
+      responder('konami');
+    }
+
+    // Un solo parpadeo que se retira al acabar; con movimiento reducido no se crea.
+    function mostrarDestello() {
+      if (hayMovimientoReducido() || document.querySelector('.destello')) return;
+      var destello = crearElemento('div', 'destello');
+      destello.setAttribute('aria-hidden', 'true');
+      destello.addEventListener('animationend', function () { destello.remove(); });
+      document.body.append(destello);
+    }
+
+    function pedirReinicio() {
+      document.getElementById('preguntaReiniciar').textContent = '¿Borrar a ' + nombrePersonaje + ' y empezar de cero?';
+      abrirVentana(ventanaReiniciar, document.getElementById('botonCancelarReinicio'));
+    }
+
+    // XP, nivel, atributos y clase salen de las misiones; el nombre del personaje se mantiene.
+    function reiniciarFicha() {
+      misiones = [];
+      logrosGanados = [];
+      guardarTotales(crearTotales());
+      variableFilas = '';
+      marcarErrores({});
+      limpiarFormulario();
+      guardarFicha();
+      responder('reinicio');
+      pintarFicha('radar');
+    }
+
+    // Guardado: hasta leer window.localStorage puede lanzar un error, así que todo acceso va en try.
+    function leerAlmacen(clave) {
+      try {
+        return { correcto: true, texto: window.localStorage.getItem(clave) };
+      } catch (errorAlmacen) {
+        return { correcto: false, texto: null };
+      }
+    }
+
+    function escribirAlmacen(clave, texto) {
+      try {
+        window.localStorage.setItem(clave, texto);
+        return true;
+      } catch (errorAlmacen) {
+        return false;
+      }
+    }
+
+    // Solo se reescribe al cambiar, para que el lector de pantalla no repita el aviso.
+    function pintarGuardado(funciona) {
+      var textoEstado = funciona ? 'Guardado' : 'Sin guardado';
+      indicadorGuardado.classList.toggle('sin-guardado', !funciona);
+      if (indicadorGuardado.textContent !== textoEstado) indicadorGuardado.textContent = textoEstado;
+    }
+
+    function guardarFicha() {
+      var ficha = crearFichaGuardada(nombrePersonaje, misiones, logrosGanados, sonidoActivado, vistaActual);
+      pintarGuardado(!guardadoBloqueado && escribirAlmacen(CLAVE_FICHA, JSON.stringify(ficha)));
+    }
+
+    // Devuelve false si no hay una ficha que restaurar (toca dar la bienvenida).
+    function cargarFicha() {
+      var lectura = leerAlmacen(CLAVE_FICHA);
+      pintarGuardado(lectura.correcto);
+      if (lectura.texto === null) return false;
+      var ficha = leerFichaGuardada(lectura.texto);
+      if (ficha === null) {
+        // Se aparta el texto original antes de que el siguiente guardado lo sustituya.
+        guardadoBloqueado = !escribirAlmacen(CLAVE_COPIA, lectura.texto);
+        pintarGuardado(!guardadoBloqueado);
+        return false;
+      }
+      nombrePersonaje = ficha.nombre;
+      misiones = ficha.misiones;
+      logrosGanados = ficha.logros;
+      sonidoActivado = ficha.sonido;
+      vistaActual = ficha.vista;
+      guardarTotales(calcularTotales(misiones));
+      return true;
+    }
+
+    // Exportar: un enlace de descarga a un Blob no necesita servidor y funciona con file://.
+    function exportarFicha() {
+      var texto = JSON.stringify(crearFichaExportada(nombrePersonaje, misiones, logrosGanados), null, 2);
+      var enlace = document.createElement('a');
+      enlace.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+      enlace.download = crearNombreArchivo(nombrePersonaje);
+      enlace.click();
+      // Se libera después, para no retirar la dirección antes de que empiece la descarga.
+      setTimeout(function () { URL.revokeObjectURL(enlace.href); }, 1000);
+    }
+
+    // Los logros son los del archivo, sin recalcular; sonido y vista siguen como estaban.
+    function reemplazarFicha(ficha) {
+      nombrePersonaje = ficha.nombre;
+      misiones = ficha.misiones;
+      logrosGanados = ficha.logros;
+      guardarTotales(calcularTotales(misiones));
+      marcarErrores({});
+      limpiarFormulario();
+      guardarFicha();
+      pintarFicha();
+    }
+
+    function pedirImportacion(ficha) {
+      ventanaImportar.returnValue = '';
+      document.getElementById('preguntaImportar').textContent = '¿Reemplazar la ficha actual por la de ' + ficha.nombre + '?';
+      // Se registra antes de abrirVentana para que la devolución del foco ocurra después de limpiar el formulario.
+      ventanaImportar.addEventListener('close', function () {
+        if (ventanaImportar.returnValue === 'reemplazar') reemplazarFicha(ficha);
+      }, { once: true });
+      abrirVentana(ventanaImportar, document.getElementById('botonCancelarImportacion'));
+    }
+
+    // Vaciar la caja permite volver a elegir el mismo archivo: si no, no habría otro "change".
+    function leerArchivoImportado() {
+      var archivo = entradaImportar.files[0];
+      entradaImportar.value = '';
+      if (!archivo) return;
+      archivo.text().then(function (texto) {
+        var ficha = validarFichaImportada(texto);
+        if (ficha === null) mostrarAviso('Archivo no válido');
+        else pedirImportacion(ficha);
+      }, function () {
+        mostrarAviso('Archivo no válido');
+      });
+    }
+
+    // Preferencia de sonido: silenciar corta lo que suene y activar lo confirma con una moneda.
+    function pintarSonido() {
+      botonSonido.textContent = 'Sonido: ' + (sonidoActivado ? 'on' : 'off');
+      botonSonido.setAttribute('aria-pressed', sonidoActivado);
+    }
+
+    function alternarSonido() {
+      sonidoActivado = !sonidoActivado;
+      pintarSonido();
+      guardarFicha();
+      if (sonidoActivado) tocarSonido('moneda');
+      else detenerSonido();
+    }
+
+    // Nombre: la bienvenida lo pide una vez y Esc (sin valor de botón) deja "Jugador".
+    function pedirNombre() {
+      campoBienvenida.value = '';
+      ventanaBienvenida.returnValue = '';
+      abrirVentana(ventanaBienvenida, campoBienvenida);
+      ventanaBienvenida.addEventListener('close', function () {
+        var nombreEscrito = ventanaBienvenida.returnValue === 'empezar' ? campoBienvenida.value : '';
+        nombrePersonaje = limpiarNombrePersonaje(nombreEscrito);
+        pintarPersonaje();
+        guardarFicha();
+      }, { once: true });
+    }
+
+    function editarNombre() {
+      editandoNombre = true;
+      campoNombre.value = nombrePersonaje;
+      botonNombre.hidden = true;
+      campoNombre.hidden = false;
+      campoNombre.focus();
+      campoNombre.select();
+    }
+
+    // La marca evita que el "blur" que provoca ocultar la caja guarde lo que se acaba de cancelar.
+    function terminarEdicionNombre(conservarCambio) {
+      if (!editandoNombre) return;
+      editandoNombre = false;
+      if (conservarCambio) nombrePersonaje = campoNombre.value.trim() || nombrePersonaje;
+      campoNombre.hidden = true;
+      botonNombre.hidden = false;
+      pintarPersonaje();
+      if (conservarCambio) guardarFicha();
+    }
+
+    // preventDefault: al pasar el foco al botón, ese mismo Enter lo pulsaría y reabriría la caja.
+    function alTeclearNombre(eventoTecla) {
+      if (eventoTecla.key !== 'Enter' && eventoTecla.key !== 'Escape') return;
+      eventoTecla.preventDefault();
+      terminarEdicionNombre(eventoTecla.key === 'Enter');
+      botonNombre.focus();
+    }
+
+    // Usar el deslizador sin cambiar su valor no lanza "input": si la caja no sirve, se rellena igualmente.
+    function rellenarPuntuacionNoValida() {
+      var puntuacion = leerNumero(campoPuntuacion.value);
+      if (!(puntuacion >= 0 && puntuacion <= 100)) campoPuntuacion.value = deslizadorPuntuacion.value;
+    }
+
+    // Primera interacción: en captura, para que el audio esté listo antes de que actúe el control pulsado.
+    ['pointerdown', 'keydown', 'click'].forEach(function (tipoEvento) {
+      document.addEventListener(tipoEvento, prepararAudio, true);
+    });
+
+    // Eventos de las misiones: deshacer, reiniciar y cambio de vista.
+    document.getElementById('botonDeshacer').addEventListener('click', deshacerMision);
+    document.getElementById('botonReiniciar').addEventListener('click', pedirReinicio);
+    document.getElementById('botonBorrar').addEventListener('click', reiniciarFicha);
+    document.addEventListener('keydown', alPulsarAtajo);
+    document.addEventListener('keydown', alTeclearKonami);
+    // Pasar por un campo (aunque sea con el ratón y sin teclear) corta la secuencia.
+    document.addEventListener('focusin', function (eventoFoco) {
+      if (esCampoDeTexto(eventoFoco.target)) teclasKonami = [];
+    });
+    botonVistaPergamino.addEventListener('click', function () { cambiarVista('pergamino'); });
+    botonVistaTabla.addEventListener('click', function () { cambiarVista('tabla'); });
+
+    // Eventos de la cabecera y del nombre.
+    botonSonido.addEventListener('click', alternarSonido);
+    document.getElementById('botonExportar').addEventListener('click', exportarFicha);
+    document.getElementById('botonImportar').addEventListener('click', function () { entradaImportar.click(); });
+    entradaImportar.addEventListener('change', leerArchivoImportado);
+    botonNombre.addEventListener('click', editarNombre);
+    campoNombre.addEventListener('keydown', alTeclearNombre);
+    campoNombre.addEventListener('blur', function () { terminarEdicionNombre(true); });
+
+    // Eventos del formulario.
+    formularioMision.addEventListener('submit', agregarMision);
+    // El navegador no envía con Enter desde el deslizador ni el desplegable: se pide aquí.
+    formularioMision.addEventListener('keydown', function (eventoTecla) {
+      // Con Enter mantenido, al cerrar la ventana de nivel el foco vuelve aquí: no debe reenviar el formulario.
+      if (eventoTecla.key === 'Enter' && eventoTecla.repeat) {
+        eventoTecla.preventDefault();
+        return;
+      }
+      if (eventoTecla.key === 'Enter' && (eventoTecla.target === deslizadorPuntuacion || eventoTecla.target === selectorGenero)) {
+        eventoTecla.preventDefault();
+        formularioMision.requestSubmit();
+      }
+    });
+    campoJuego.addEventListener('input', alEscribirJuego);
+    // Volver a "Elige un género" devuelve el control al automático.
+    selectorGenero.addEventListener('change', function () { generoElegidoAMano = selectorGenero.value !== ''; });
+    deslizadorPuntuacion.addEventListener('input', function () { campoPuntuacion.value = deslizadorPuntuacion.value; });
+    deslizadorPuntuacion.addEventListener('pointerup', rellenarPuntuacionNoValida);
+    // Solo teclas de mover el deslizador: pasar por él con Tab no debe escribir nada.
+    deslizadorPuntuacion.addEventListener('keydown', function (eventoTecla) {
+      if (/^(Arrow|Page|Home$|End$)/.test(eventoTecla.key)) rellenarPuntuacionNoValida();
+    });
+    campoPuntuacion.addEventListener('input', function () {
+      var puntuacion = leerNumero(campoPuntuacion.value);
+      if (puntuacion >= 0 && puntuacion <= 100) deslizadorPuntuacion.value = puntuacion;
+    });
+
+    ventanaNivel.addEventListener('keydown', alTeclearEnVentanaNivel);
+    ventanaNivel.addEventListener('close', detenerConfeti);
+
+    // Eventos del tooltip: Esc lo cierra y, si cambia el ancho, se cierra en vez de quedar descolocado.
+    ayudaFlotante.addEventListener('pointerenter', function () { clearTimeout(temporizadorAyuda); });
+    ayudaFlotante.addEventListener('pointerleave', ocultarAyudaEnBreve);
+    document.addEventListener('keydown', function (eventoTecla) {
+      if (eventoTecla.key === 'Escape') ocultarAyuda();
+    });
+    window.addEventListener('resize', ocultarAyuda);
+
+    // Al cargar: el navegador puede conservar lo escrito al recargar, así que se parte de un formulario limpio.
+    crearRadar();
+    crearRejillaLogros();
+    formularioMision.reset();
+    pintarVistaPrevia();
+    var hayFichaGuardada = cargarFicha();
+    pintarSonido();
+    pintarFicha();
+    if (!hayFichaGuardada) pedirNombre();
+  </script>
+</body>
+</html>

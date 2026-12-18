@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La persecución - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body data-sonido="latido-rapido">
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>La persecución</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<div class="escena">
+<img class="escena-img" src="img/17-persecucion.webp" alt="Pasillo oscuro con tres puertas: una con una cruz, una escalera de caracol y una rodeada de sombras">
+</div>
+<!-- Texto de la escena -->
+<p>Corres por pasillos oscuros; el Conde te sigue sin prisa y su risa resuena. Llegas a tres puertas: una con una cruz, otra con una escalera de caracol y una última rodeada de sombras.</p>
+<!-- Huida: minijuego de 15 s en canvas; las puertas aparecen al escapar -->
+<section class="huida" aria-label="Huida por el corredor">
+<p class="nota">Cambia de carril con las flechas ← →, con A / D, o haciendo clic en el carril al que quieras ir. Esquiva las garras y aguanta 15 segundos.</p>
+<div class="huida-estado">
+<span class="huida-vidas" id="vidasHuida" aria-label="Vidas"></span>
+<progress class="huida-tiempo" id="tiempoHuida" max="15" value="0" aria-label="Tiempo de huida"></progress>
+</div>
+<canvas class="huida-lienzo" id="lienzoHuida" width="640" height="400" role="img" aria-label="Corredor con tres carriles por el que bajan garras y sombras"></canvas>
+<p class="mensaje" id="mensajeHuida" role="status"></p>
+<div class="huida-acciones"><button class="btn" type="button" id="botonEmpezarHuida">Empezar la huida</button></div>
+</section>
+<!-- Puertas: ocultas hasta escapar; la puerta de la cruz solo se abre con el crucifijo (el script elige cuál de las dos versiones se ve) -->
+<ul class="puertas" id="opcionesPuertas" hidden>
+<li id="opcionCruz" hidden><a class="puerta" href="16-capilla.html"><img src="img/17-puerta-cruz.webp" alt="Puerta de madera con una cruz grabada"><span>Puerta de la cruz</span></a></li>
+<li id="avisoCruz"><p class="nota">La puerta de la cruz no cede: sin un crucifijo que la abra, no puedes cruzarla.</p></li>
+<li><a class="puerta" href="15-torre.html"><img src="img/17-escalera.webp" alt="Escalera de caracol de piedra que sube a la torre"><span>Escalera de caracol</span></a></li>
+<li><a class="puerta" href="final-conde.html"><img src="img/17-puerta-sombras.webp" alt="Puerta rodeada de sombras densas"><span>Puerta de sombras</span></a></li>
+</ul>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// Con el crucifijo se ofrece la puerta de la cruz; sin él, solo la explicación
+if (Juego.tiene("crucifijo")) {
+  document.getElementById("opcionCruz").hidden = false;
+  document.getElementById("avisoCruz").remove();
+}
+</script>
+<script>
+// Huida: 3 carriles, obstáculos que bajan y 15 s de aguante. Ajusta la dificultad con las constantes.
+const DURACION_HUIDA = 15;            // segundos que hay que aguantar
+const VELOCIDAD_OBSTACULOS = 250;     // píxeles por segundo (más alto = más difícil)
+const INTERVALO_OBSTACULOS = 0.85;    // segundos entre filas de obstáculos (más bajo = más difícil)
+const PROBABILIDAD_DOBLE = 0.3;       // probabilidad de que una fila tape 2 carriles (siempre queda uno libre)
+const INVULNERABILIDAD = 1.2;         // segundos sin poder recibir daño tras un choque
+const VIDAS_BASE = 1;
+const VIDAS_CON_CRUCIFIJO = 2;
+const NUMERO_CARRILES = 3;
+const TECLAS_IZQUIERDA = ["ArrowLeft", "a", "A"];
+const TECLAS_DERECHA = ["ArrowRight", "d", "D"];
+
+const lienzoHuida = document.getElementById("lienzoHuida");
+const contextoHuida = lienzoHuida.getContext("2d");
+const botonEmpezarHuida = document.getElementById("botonEmpezarHuida");
+const mensajeHuida = document.getElementById("mensajeHuida");
+const vidasHuida = document.getElementById("vidasHuida");
+const tiempoHuida = document.getElementById("tiempoHuida");
+const opcionesPuertas = document.getElementById("opcionesPuertas");
+const anchoCarril = lienzoHuida.width / NUMERO_CARRILES;
+const altoJugador = 56;
+const yJugador = lienzoHuida.height - altoJugador - 14;
+const altoObstaculo = 48;                      // alto de cada obstáculo
+const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let huidaActiva = false;
+let idAnimacion = null;
+let instanteAnterior = 0;
+let tiempoTranscurrido = 0;
+let tiempoHastaObstaculo = 0;
+let tiempoInvulnerable = 0;
+let carrilJugador = 1;
+let vidas = 0;
+let obstaculos = [];
+
+// Corazones según las vidas que quedan
+function dibujarVidas(totalVidas) {
+  vidasHuida.textContent = "♥".repeat(Math.max(vidas, 0)) + "♡".repeat(Math.max(totalVidas - vidas, 0));
+  vidasHuida.setAttribute("aria-label", "Vidas: " + vidas);
+}
+
+// Crea una fila de obstáculos dejando siempre al menos un carril libre
+function crearFila() {
+  const carrilesTapados = [];
+  const cantidad = Math.random() < PROBABILIDAD_DOBLE ? 2 : 1;
+  while (carrilesTapados.length < cantidad) {
+    const carril = Math.floor(Math.random() * NUMERO_CARRILES);
+    if (!carrilesTapados.includes(carril)) carrilesTapados.push(carril);
+  }
+  carrilesTapados.forEach(function (carril) { obstaculos.push({ carril: carril, y: -altoObstaculo }); });
+}
+
+// Sprites vistos desde arriba: se cargan una vez; mientras no estén listos se usan formas provisionales
+const imagenViajero = new Image();
+const imagenConde = new Image();
+imagenViajero.src = "img/sprite-viajero.webp";
+imagenConde.src = "img/sprite-conde.webp";
+function redibujarAlCargar() { if (!huidaActiva) dibujar(); }
+imagenViajero.onload = redibujarAlCargar;
+imagenConde.onload = redibujarAlCargar;
+const ESCALA_SPRITE = 2.2;   // el dibujo ocupa solo parte del PNG: se pinta mayor que la hitbox (que no cambia)
+
+function spriteListo(imagen) { return imagen.complete && imagen.naturalWidth > 0; }
+
+// Pinta un sprite centrado en su hitbox. "lighten" descarta el fondo oscuro del PNG sobre el corredor (no se ve cuadrado)
+function dibujarSprite(imagen, centroX, centroY, lado) {
+  const tamano = lado * ESCALA_SPRITE;
+  contextoHuida.globalCompositeOperation = "lighten";
+  contextoHuida.drawImage(imagen, centroX - tamano / 2, centroY - tamano / 2, tamano, tamano);
+  contextoHuida.globalCompositeOperation = "source-over";
+}
+
+// Dibujo: corredor, obstáculos (el Conde) y jugador (el viajero)
+function dibujar() {
+  contextoHuida.fillStyle = "#1a1424";
+  contextoHuida.fillRect(0, 0, lienzoHuida.width, lienzoHuida.height);
+  contextoHuida.strokeStyle = "#3a2f4d";
+  contextoHuida.lineWidth = 3;
+  for (let division = 1; division < NUMERO_CARRILES; division++) {
+    contextoHuida.beginPath();
+    contextoHuida.moveTo(division * anchoCarril, 0);
+    contextoHuida.lineTo(division * anchoCarril, lienzoHuida.height);
+    contextoHuida.stroke();
+  }
+  obstaculos.forEach(function (obstaculo) {
+    const centroX = obstaculo.carril * anchoCarril + anchoCarril / 2;
+    if (spriteListo(imagenConde)) {
+      dibujarSprite(imagenConde, centroX, obstaculo.y + altoObstaculo / 2, altoObstaculo);
+      return;
+    }
+    contextoHuida.fillStyle = "#8c1c2b";
+    contextoHuida.beginPath();
+    contextoHuida.ellipse(centroX, obstaculo.y + altoObstaculo / 2, anchoCarril * 0.32, altoObstaculo / 2, 0, 0, Math.PI * 2);
+    contextoHuida.fill();
+    contextoHuida.strokeStyle = "#e04e5f";
+    contextoHuida.lineWidth = 4;
+    for (let garra = -1; garra <= 1; garra++) {
+      contextoHuida.beginPath();
+      contextoHuida.moveTo(centroX + garra * 20, obstaculo.y + altoObstaculo / 2);
+      contextoHuida.lineTo(centroX + garra * 20, obstaculo.y + altoObstaculo + 14);
+      contextoHuida.stroke();
+    }
+  });
+  // Parpadeo durante la invulnerabilidad (sin parpadeo si el usuario reduce el movimiento: se atenúa)
+  const parpadeo = tiempoInvulnerable > 0 && Math.floor(tiempoInvulnerable * 10) % 2 === 0;
+  contextoHuida.globalAlpha = tiempoInvulnerable > 0 && (sinMovimiento || parpadeo) ? 0.4 : 1;
+  const jugadorX = carrilJugador * anchoCarril + anchoCarril / 2;
+  if (spriteListo(imagenViajero)) {
+    dibujarSprite(imagenViajero, jugadorX, yJugador + altoJugador / 2, altoJugador);
+  } else {
+    contextoHuida.fillStyle = "#e8dfcc";
+    contextoHuida.beginPath();
+    contextoHuida.arc(jugadorX, yJugador + 12, 12, 0, Math.PI * 2);
+    contextoHuida.fill();
+    contextoHuida.fillStyle = "#c9a45c";
+    contextoHuida.fillRect(jugadorX - 14, yJugador + 26, 28, 30);
+  }
+  contextoHuida.globalAlpha = 1;
+  if (tiempoInvulnerable > INVULNERABILIDAD - 0.2 && !sinMovimiento) {
+    // Destello rojo al recibir el golpe
+    contextoHuida.fillStyle = "rgba(224, 78, 95, .35)";
+    contextoHuida.fillRect(0, 0, lienzoHuida.width, lienzoHuida.height);
+  }
+}
+
+// Fin de la huida: para la animación y los controles
+function terminarHuida() {
+  huidaActiva = false;
+  cancelAnimationFrame(idAnimacion);
+  document.removeEventListener("keydown", alPulsarTecla);
+}
+
+function escapar() {
+  terminarHuida();
+  mensajeHuida.className = "mensaje acierto";
+  mensajeHuida.textContent = "¡Lo logras! Le sacas ventaja al Conde y llegas a las tres puertas.";
+  opcionesPuertas.hidden = false;
+  Juego.actualizarEnlaces();
+  dibujar();
+}
+
+function caer() {
+  terminarHuida();
+  mensajeHuida.className = "mensaje fallo";
+  mensajeHuida.textContent = "Las garras te atrapan. El Conde te alcanza...";
+  dibujar();
+  setTimeout(function () { Juego.irA("final-conde.html"); }, 1500);
+}
+
+// Bucle principal: avanza el tiempo, mueve obstáculos y comprueba choques
+function actualizarHuida(instanteActual) {
+  if (!huidaActiva) return;
+  const paso = Math.min((instanteActual - instanteAnterior) / 1000, 0.05);
+  instanteAnterior = instanteActual;
+  tiempoTranscurrido += paso;
+  tiempoHastaObstaculo -= paso;
+  tiempoInvulnerable = Math.max(tiempoInvulnerable - paso, 0);
+  tiempoHuida.value = Math.min(tiempoTranscurrido, DURACION_HUIDA);
+  if (tiempoHastaObstaculo <= 0 && tiempoTranscurrido < DURACION_HUIDA - 1) {
+    crearFila();
+    tiempoHastaObstaculo = INTERVALO_OBSTACULOS;
+  }
+  obstaculos.forEach(function (obstaculo) { obstaculo.y += VELOCIDAD_OBSTACULOS * paso; });
+  obstaculos = obstaculos.filter(function (obstaculo) { return obstaculo.y < lienzoHuida.height; });
+  const choque = obstaculos.some(function (obstaculo) {
+    return obstaculo.carril === carrilJugador && obstaculo.y + altoObstaculo > yJugador + 6 && obstaculo.y < yJugador + altoJugador - 6;
+  });
+  if (choque && tiempoInvulnerable === 0) {
+    vidas--;
+    dibujarVidas(vidasIniciales);
+    tiempoInvulnerable = INVULNERABILIDAD;
+    if (vidas <= 0) { caer(); return; }
+  }
+  if (tiempoTranscurrido >= DURACION_HUIDA) { escapar(); return; }
+  dibujar();
+  idAnimacion = requestAnimationFrame(actualizarHuida);
+}
+
+function moverJugador(carril) {
+  carrilJugador = Math.min(Math.max(carril, 0), NUMERO_CARRILES - 1);
+}
+
+function alPulsarTecla(evento) {
+  if (TECLAS_IZQUIERDA.includes(evento.key)) { moverJugador(carrilJugador - 1); evento.preventDefault(); }
+  if (TECLAS_DERECHA.includes(evento.key)) { moverJugador(carrilJugador + 1); evento.preventDefault(); }
+}
+
+// Clic en el canvas: el jugador salta al carril pulsado (se traduce de píxeles de pantalla a píxeles del canvas)
+lienzoHuida.addEventListener("click", function (evento) {
+  if (!huidaActiva) return;
+  const caja = lienzoHuida.getBoundingClientRect();
+  const xEnLienzo = (evento.clientX - caja.left) * (lienzoHuida.width / caja.width);
+  moverJugador(Math.floor(xEnLienzo / anchoCarril));
+});
+
+const vidasIniciales = Juego.tiene("crucifijo") ? VIDAS_CON_CRUCIFIJO : VIDAS_BASE;
+vidas = vidasIniciales;
+dibujarVidas(vidasIniciales);
+dibujar();
+
+botonEmpezarHuida.addEventListener("click", function () {
+  if (huidaActiva) return;
+  vidas = vidasIniciales;
+  dibujarVidas(vidasIniciales);
+  obstaculos = [];
+  carrilJugador = 1;
+  tiempoTranscurrido = 0;
+  tiempoHastaObstaculo = 0.5;
+  tiempoInvulnerable = 0;
+  mensajeHuida.className = "mensaje";
+  mensajeHuida.textContent = "";
+  botonEmpezarHuida.hidden = true;
+  huidaActiva = true;
+  document.addEventListener("keydown", alPulsarTecla);
+  instanteAnterior = performance.now();
+  idAnimacion = requestAnimationFrame(actualizarHuida);
+});
+</script>
+</body>
+</html>

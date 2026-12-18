@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Reino del Piso 3ºF · Mapa sensible</title>
+<meta name="description" content="Mapa interactivo del Reino del Piso 3ºF: un piso de estudiantes contado como una crónica de fantasía.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%237a1f1f' stroke='%23d9b45a' stroke-width='3'/%3E%3Cpath d='M12 32 Q32 14 52 32 Q32 50 12 32Z' fill='%23ff8a2e'/%3E%3Cellipse cx='32' cy='32' rx='3' ry='10' fill='%23120804'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   VARIABLES Y BASE
+   ========================================================= */
+:root {
+    --burdeos: #7a1f1f;
+    --burdeos-osc: #4e1212;
+    --oro: #d9b45a;
+    --oro-claro: #f3d98a;
+    --pergamino: #f3e5c3;
+    --pergamino-2: #e9d4a6;
+    --tinta: #2b1d12;
+    --sepia: #6b4a2b;
+    --cuero: #5b3a1e;
+    --zona: #7a1f1f;          /* color de la zona activa sobre pergamino (lo cambia JS) */
+    --zona-luz: #d9b45a;      /* versión luminosa del mismo color */
+    --radio: 10px;
+    --sombra: 0 18px 50px rgba(0, 0, 0, .6);
+    --t-rapida: .25s cubic-bezier(.2, .7, .2, 1);
+    --papel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #120a05;
+    color: var(--tinta);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.55;
+    overflow-x: hidden;
+}
+
+::selection { background: var(--burdeos); color: var(--oro-claro); }
+
+h1, h2, h3 { font-family: "Cinzel", Georgia, serif; letter-spacing: .03em; }
+
+/* =========================================================
+   FONDO: RESPLANDOR DEL MONTE DEL DESTINO, BRASAS Y BOSQUE
+   ========================================================= */
+.escenario { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+
+.resplandor {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: -35vh;
+    height: 85vh;
+    background:
+        radial-gradient(ellipse at 62% 70%, rgba(255, 120, 30, .55), transparent 55%),
+        radial-gradient(ellipse at 30% 80%, rgba(200, 60, 20, .35), transparent 60%);
+    animation: crepitar 4s ease-in-out infinite;
+    transform-origin: 60% 100%;
+}
+
+.cielo-humo {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 20% 0%, rgba(90, 40, 20, .35), transparent 50%),
+        radial-gradient(ellipse at 85% 10%, rgba(60, 25, 15, .4), transparent 55%);
+}
+
+.capa-paisaje { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; }
+#montanas { height: 46vh; }
+#bosqueLejano { height: 30vh; opacity: .95; }
+#brasasFondo { position: absolute; inset: 0; width: 100%; height: 100%; }
+#bosqueCercano { height: 22vh; }
+
+/* =========================================================
+   INTRO
+   ========================================================= */
+#intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(ellipse at 50% 120%, rgba(255, 110, 30, .45), transparent 60%),
+        radial-gradient(circle at 50% 45%, #2a1408, #0a0503 70%);
+    cursor: pointer;
+    transition: opacity 1s ease, visibility 1s ease, transform 1.2s cubic-bezier(.7, 0, .2, 1);
+}
+#intro.fuera { opacity: 0; visibility: hidden; transform: scale(1.08); }
+
+.intro-contenido { text-align: center; padding: 20px; }
+.intro-emblema { width: 160px; height: 160px; }
+.intro-emblema .trazo {
+    fill: none;
+    stroke: var(--oro);
+    stroke-width: 1.6;
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    animation: dibujar 2s cubic-bezier(.6, 0, .2, 1) forwards;
+}
+.intro-emblema .trazo:nth-child(2) { animation-delay: .25s; }
+.intro-emblema .trazo:nth-child(3) { animation-delay: .5s; }
+.intro-emblema .ojo-intro { opacity: 0; transform-origin: 80px 80px; animation: abrirOjo .9s 1.3s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+
+.intro-titulo {
+    font-family: "Cinzel Decorative", "Cinzel", serif;
+    font-size: clamp(28px, 4.4vw, 56px);
+    margin: 18px 0 6px;
+    background: linear-gradient(100deg, #8a5a1a, var(--oro-claro) 45%, #fff6d8 50%, var(--oro-claro) 55%, #8a5a1a);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0;
+    animation: aparecer 1s .9s forwards, brillo 3.5s 1.4s linear infinite;
+}
+.intro-sub { color: #d8b88a; font-style: italic; letter-spacing: .12em; opacity: 0; animation: aparecer 1s 1.5s forwards; }
+.intro-saltar { margin-top: 36px; font: 12px "Cinzel", serif; letter-spacing: .3em; color: var(--oro); opacity: 0; animation: aparecer 1s 2.2s forwards, latido 2s 3s ease-in-out infinite; }
+
+/* =========================================================
+   CABECERA (granate y oro, como un estandarte)
+   ========================================================= */
+.cabecera {
+    position: relative;
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, .0), rgba(0, 0, 0, .25)),
+        var(--papel),
+        var(--burdeos);
+    border-bottom: 4px solid var(--oro);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .55);
+}
+.cabecera::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -12px;
+    height: 8px;
+    background: repeating-linear-gradient(90deg, var(--oro) 0 2px, transparent 2px 18px);
+    opacity: .5;
+}
+.cabecera-interior {
+    max-width: 1640px;
+    margin: 0 auto;
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+.marca { display: flex; align-items: center; gap: 14px; }
+.marca svg { width: 50px; height: 50px; flex: none; filter: drop-shadow(0 0 10px rgba(255, 138, 46, .5)); }
+.marca h1 {
+    margin: 0;
+    font-family: "Cinzel Decorative", "Cinzel", serif;
+    font-size: clamp(22px, 2.3vw, 32px);
+    background: linear-gradient(100deg, var(--oro) 0%, var(--oro-claro) 45%, #fffbe8 50%, var(--oro-claro) 55%, var(--oro) 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: brillo 6s linear infinite;
+}
+.marca p { margin: 0; color: #f0d9b8; font-style: italic; font-size: 16px; }
+
+.leyenda-zonas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+.chip {
+    --c: var(--oro);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 13px;
+    border: 1px solid rgba(217, 180, 90, .55);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .18);
+    color: var(--oro-claro);
+    font: 600 14px "Cinzel", serif;
+    cursor: pointer;
+    transition: border-color var(--t-rapida), background var(--t-rapida), transform var(--t-rapida), box-shadow var(--t-rapida), color var(--t-rapida);
+}
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+.chip:hover, .chip:focus-visible, .chip.activa {
+    border-color: var(--oro);
+    background: var(--pergamino);
+    color: var(--tinta);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+    outline: none;
+}
+.bienvenida .chip { background: var(--burdeos); }
+
+/* =========================================================
+   DISTRIBUCIÓN
+   ========================================================= */
+.reino {
+    max-width: 1640px;
+    margin: 0 auto;
+    padding: 26px 28px 30px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(400px, 1fr);
+    gap: 26px;
+    align-items: start;
+}
+
+/* Tarjetas de pergamino */
+.pergamino {
+    position: relative;
+    background:
+        radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(120, 75, 30, .22) 100%),
+        var(--papel),
+        var(--pergamino);
+    border: 2px solid var(--cuero);
+    border-radius: var(--radio);
+    box-shadow: inset 0 0 0 4px var(--pergamino), inset 0 0 0 5px rgba(91, 58, 30, .45), var(--sombra);
+}
+
+.entra { opacity: 0; transform: translateY(24px); }
+body.listo .entra { animation: aparecer .9s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(var(--d, 0) * 120ms); }
+
+/* =========================================================
+   MAPA
+   ========================================================= */
+.columna-mapa { display: flex; flex-direction: column; gap: 14px; }
+
+.marco {
+    position: relative;
+    width: 100%;
+    max-width: calc((100vh - 70px) * 1.25);
+    min-width: 320px;
+    margin: 0 auto;
+    border-radius: 6px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, .75), 0 0 80px rgba(255, 110, 30, .12);
+}
+.marco img { display: block; width: 100%; height: auto; user-select: none; border-radius: 6px; }
+
+.capa { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+
+/* Luz cálida que parpadea sobre el mapa, como de chimenea */
+.luz-fuego {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 40% 45%, rgba(255, 160, 60, .10), transparent 65%);
+    mix-blend-mode: soft-light;
+    animation: crepitar 3.2s ease-in-out infinite;
+}
+
+#velo { opacity: 0; transition: opacity .45s ease; }
+.marco.enfocado #velo { opacity: .5; }
+.hueco { opacity: 0; transition: opacity .35s ease; }
+.hueco.visible { opacity: 1; }
+
+.luz { opacity: 0; transition: opacity .4s ease; }
+.luz .halo { fill: none; stroke: var(--c); stroke-width: 26; filter: url(#difuminar); opacity: .9; }
+.luz .relleno { fill: var(--c); opacity: .13; }
+.luz .borde { fill: none; stroke: var(--c); stroke-width: 3.5; stroke-dasharray: 16 10; animation: marchar 1.4s linear infinite; }
+.luz .filo { fill: none; stroke: #fff; stroke-width: 1.2; opacity: .85; }
+.luz.hover { opacity: 1; }
+.luz.hover .halo { animation: respirar 1.8s ease-in-out infinite; }
+.luz.seleccionada { opacity: .5; }
+.luz.seleccionada.hover { opacity: 1; }
+
+/* Ambiente vivo del mapa */
+.brasa { fill: #ffb03a; animation: subir 3.2s ease-out infinite; opacity: 0; }
+.copo { fill: #ffffff; animation: titilar 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.pulso-ojo { transform-origin: 660px 563px; animation: latidoOjo 3s ease-in-out infinite; }
+.onda { fill: none; stroke: #c9f0d8; stroke-width: 1.6; transform-box: fill-box; transform-origin: center; animation: onda 3.5s ease-out infinite; opacity: 0; }
+.llama-vela { transform-origin: 470px 812px; animation: parpadeo .18s steps(2) infinite alternate; }
+.humo { fill: #8a807a; transform-box: fill-box; transform-origin: center; animation: humo 5s ease-out infinite; opacity: 0; }
+
+/* Etiqueta que sigue al ratón */
+#etiqueta {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    pointer-events: none;
+    padding: 8px 14px 9px;
+    border-radius: 8px;
+    background: rgba(30, 16, 8, .94);
+    border: 1px solid var(--c, var(--oro));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .55), 0 0 18px color-mix(in srgb, var(--c, var(--oro)) 35%, transparent);
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 18px)) scale(.92);
+    transition: opacity .2s ease, transform .2s ease;
+    white-space: nowrap;
+}
+#etiqueta.visible { opacity: 1; transform: translate(-50%, calc(-100% - 22px)) scale(1); }
+#etiqueta strong { display: block; font: 700 15px "Cinzel", serif; color: var(--c, var(--oro)); }
+#etiqueta span { font-style: italic; font-size: 14px; color: #e8d2b0; }
+
+.pista { text-align: center; margin: 0; font-size: 15px; color: #d8b88a; font-style: italic; }
+.pista kbd { font: 600 11px "Cinzel", serif; padding: 1px 6px; border: 1px solid rgba(217, 180, 90, .5); border-radius: 4px; color: var(--oro); }
+
+/* =========================================================
+   COLUMNA DERECHA
+   ========================================================= */
+.columna-info {
+    position: sticky;
+    top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: calc(100vh - 32px);
+    min-height: 560px;
+}
+
+.titulo-tarjeta {
+    margin: 0 0 10px;
+    font-size: 14px;
+    letter-spacing: .16em;
+    color: var(--burdeos);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.titulo-tarjeta::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(91, 58, 30, .5), transparent); }
+
+/* ---------- Formulario ---------- */
+.consejo { padding: 14px 20px 16px; width: 100%; max-width: calc((100vh - 70px) * 1.25); margin: 0 auto; }
+
+.fila-form { display: grid; grid-template-columns: 1fr 1.7fr auto; gap: 12px; align-items: stretch; }
+.fila-form .boton { height: auto; min-height: 48px; padding: 0 22px; }
+
+.campo { position: relative; }
+.campo input {
+    width: 100%;
+    padding: 19px 12px 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(91, 58, 30, .55);
+    background: #fbf4e2;
+    color: var(--tinta);
+    font: 600 17px "Cormorant Garamond", Georgia, serif;
+    outline: none;
+    transition: border-color var(--t-rapida), box-shadow var(--t-rapida);
+}
+.campo input[readonly] { color: var(--zona); font-weight: 700; cursor: default; background: #f1e3c0; }
+.campo input:focus { border-color: var(--zona); box-shadow: 0 0 0 4px color-mix(in srgb, var(--zona) 18%, transparent); }
+.campo label {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--sepia);
+    font-size: 16px;
+    pointer-events: none;
+    transition: top var(--t-rapida), font-size var(--t-rapida), color var(--t-rapida);
+}
+.campo input:focus + label,
+.campo input:not(:placeholder-shown) + label,
+.campo.lleno label { top: 11px; font: 600 10.5px "Cinzel", serif; letter-spacing: .08em; color: var(--burdeos); }
+.contador { position: absolute; right: 9px; top: 5px; font: 10px "Cinzel", serif; color: var(--sepia); opacity: .8; }
+.campo.agitar { animation: agitar .45s; }
+
+.boton {
+    position: relative;
+    overflow: hidden;
+    height: 42px;
+    border: 2px solid var(--oro);
+    border-radius: 8px;
+    background: linear-gradient(180deg, #8f2a2a, var(--burdeos-osc));
+    color: var(--oro-claro);
+    font: 700 13px "Cinzel", serif;
+    letter-spacing: .14em;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #3a0d0d;
+    transition: transform var(--t-rapida), box-shadow var(--t-rapida), filter var(--t-rapida);
+}
+.boton:hover, .boton:focus-visible { filter: brightness(1.12); transform: translateY(-1px); box-shadow: 0 5px 0 #3a0d0d, 0 10px 22px rgba(122, 31, 31, .35); outline: none; }
+.boton:active { transform: translateY(3px); box-shadow: 0 1px 0 #3a0d0d; }
+.boton .onda-boton { position: absolute; border-radius: 50%; background: rgba(255, 220, 150, .45); transform: scale(0); animation: ondaBoton .6s ease-out forwards; pointer-events: none; }
+
+#resultado:not(:empty) { margin-top: 12px; }
+.veredicto {
+    --c: var(--burdeos);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 14px 10px 10px;
+    border-radius: 8px;
+    border: 1px dashed var(--cuero);
+    background: #fbf4e2;
+    animation: desplegar .6s cubic-bezier(.16, 1, .3, 1);
+}
+.sello {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 35% 30%, #c0392b, #6e1414);
+    box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .4), 0 3px 8px rgba(0, 0, 0, .35);
+    color: #ffd9b0;
+    font: 700 16px "Cinzel Decorative", serif;
+    animation: sellar .55s .1s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.veredicto p { margin: 0; }
+.veredicto b { font-family: "Cinzel", serif; color: var(--c); }
+
+/* ---------- Índice ---------- */
+#indice { padding: 14px 18px; flex: none; transition: opacity .4s ease, filter .4s ease; }
+#indice.oculto { opacity: .55; pointer-events: none; filter: grayscale(.8); }
+#tituloIndice { color: var(--zona); letter-spacing: .06em; transition: color .5s ease; }
+
+#indice ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#indice a {
+    position: relative;
+    display: block;
+    height: 100%;
+    padding: 8px 10px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(91, 58, 30, .45);
+    background: rgba(255, 255, 255, .25);
+    color: var(--tinta);
+    text-decoration: none;
+    font: 700 13.5px "Cinzel", serif;
+    line-height: 1.25;
+    transition: border-color var(--t-rapida), color var(--t-rapida), transform var(--t-rapida), background var(--t-rapida), box-shadow var(--t-rapida);
+}
+#indice a small { display: block; font: italic 600 13px "Cormorant Garamond", serif; color: var(--sepia); margin-bottom: 1px; }
+#indice a:hover, #indice a:focus-visible { border-color: var(--zona); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(60, 30, 10, .2); outline: none; }
+#indice a.actual { background: var(--burdeos); border-color: var(--oro); color: var(--oro-claro); box-shadow: 0 4px 12px rgba(122, 31, 31, .35); }
+#indice a.actual small { color: #f0d9b8; }
+
+/* ---------- Información ---------- */
+.marco-info { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+
+#progreso {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 4px;
+    width: 100%;
+    z-index: 2;
+    background: linear-gradient(90deg, var(--burdeos), var(--oro));
+    transform-origin: left;
+    transform: scaleX(0);
+    border-radius: 10px 10px 0 0;
+}
+
+#informacion {
+    height: 100%;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    padding: 24px 28px 40px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(91, 58, 30, .5) transparent;
+}
+#informacion::-webkit-scrollbar { width: 8px; }
+#informacion::-webkit-scrollbar-thumb { background: rgba(91, 58, 30, .5); border-radius: 8px; }
+
+#informacion.saliendo .contenido-zona { animation: salir .28s ease forwards; }
+.contenido-zona > * { animation: aparecer .75s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i, 0) * 90ms); }
+
+.cabecera-zona { text-align: center; margin-bottom: 6px; }
+.cabecera-zona .lema { margin: 0; font-style: italic; color: var(--sepia); letter-spacing: .06em; }
+.cabecera-zona h2 { margin: 2px 0 8px; font-family: "Cinzel Decorative", "Cinzel", serif; font-size: clamp(25px, 2.2vw, 34px); color: var(--zona); }
+.separador {
+    height: 14px;
+    width: 70%;
+    margin: 0 auto 4px;
+    background:
+        radial-gradient(circle, var(--oro) 0 3px, var(--cuero) 3.5px 4.5px, transparent 5px) center / 16px 14px no-repeat,
+        linear-gradient(90deg, transparent, var(--cuero), transparent) center / 100% 1px no-repeat;
+}
+
+.contenido-zona section { scroll-margin-top: 12px; padding-top: 4px; }
+.contenido-zona h3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0 10px;
+    padding: 6px 10px;
+    font-size: 18px;
+    color: var(--cuero);
+    background: linear-gradient(90deg, rgba(217, 180, 90, .35), transparent);
+    border-left: 4px solid var(--zona);
+    border-radius: 4px;
+}
+.contenido-zona h3 .num {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--zona);
+    color: var(--oro-claro);
+    font-size: 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+}
+
+.contenido-zona p { margin: 0 0 12px; }
+.contenido-zona section:first-of-type > p:first-of-type::first-letter {
+    float: left;
+    font: 700 3.2em/0.85 "Cinzel Decorative", serif;
+    padding: 6px 8px 0 0;
+    color: var(--burdeos);
+    text-shadow: 2px 2px 0 rgba(217, 180, 90, .6);
+}
+.contenido-zona b { color: var(--burdeos); font-weight: 700; }
+
+.cita {
+    margin: 16px 0;
+    padding: 12px 18px;
+    border-left: 3px solid var(--oro);
+    background: rgba(122, 31, 31, .07);
+    border-radius: 0 8px 8px 0;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--cuero);
+}
+
+/* Tabla */
+.tabla-envoltorio { overflow-x: auto; margin: 14px 0 16px; border-radius: 8px; border: 2px solid var(--cuero); }
+table { width: 100%; border-collapse: collapse; font-size: 16.5px; background: rgba(255, 255, 255, .25); }
+caption { caption-side: bottom; padding: 7px; font-size: 14px; font-style: italic; color: var(--sepia); background: rgba(91, 58, 30, .08); }
+th { text-align: left; padding: 9px 11px; font: 700 12px "Cinzel", serif; letter-spacing: .08em; text-transform: uppercase; color: var(--oro-claro); background: var(--cuero); }
+td { padding: 8px 11px; border-bottom: 1px solid rgba(91, 58, 30, .25); transition: background var(--t-rapida); }
+tbody tr:nth-child(even) td { background: rgba(91, 58, 30, .06); }
+tbody tr:hover td { background: rgba(217, 180, 90, .3); }
+tbody tr:last-child td { border-bottom: none; }
+
+.nivel { display: inline-block; padding: 1px 9px; border-radius: 999px; font: 700 11px "Cinzel", serif; color: #fff; }
+.n1 { background: #3f7a3a; }
+.n2 { background: #a07a10; }
+.n3 { background: #b8540f; }
+.n4 { background: #8b1a1a; }
+
+/* Lista ordenada */
+ol.profecia { list-style: none; counter-reset: paso; padding: 0; margin: 14px 0; }
+ol.profecia li { counter-increment: paso; position: relative; padding: 7px 0 9px 50px; border-bottom: 1px dashed rgba(91, 58, 30, .35); }
+ol.profecia li::before {
+    content: counter(paso, upper-roman);
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 35% 30%, #c0392b, #6e1414);
+    color: #ffd9b0;
+    font: 700 12px "Cinzel", serif;
+    box-shadow: inset 0 -2px 4px rgba(0, 0, 0, .35);
+}
+
+/* Lista desordenada */
+ul.hechizos { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 9px; }
+ul.hechizos li {
+    position: relative;
+    padding: 9px 14px 9px 40px;
+    border-radius: 8px;
+    border: 1px solid rgba(91, 58, 30, .35);
+    background: rgba(255, 255, 255, .3);
+    transition: transform var(--t-rapida), border-color var(--t-rapida), box-shadow var(--t-rapida);
+}
+ul.hechizos li:hover { transform: translateX(6px); border-color: var(--zona); box-shadow: -4px 0 0 var(--zona); }
+ul.hechizos li::before { content: "✦"; position: absolute; left: 14px; top: 9px; color: var(--zona); }
+
+/* Lista de descripción */
+dl.casas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+dl.casas div {
+    --c: var(--burdeos);
+    padding: 12px 12px 12px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(91, 58, 30, .35);
+    border-left: 6px solid var(--c);
+    background: rgba(255, 255, 255, .3);
+    transition: transform var(--t-rapida), box-shadow var(--t-rapida);
+}
+dl.casas div:hover { transform: translateY(-3px) rotate(-.4deg); box-shadow: 0 10px 22px rgba(60, 30, 10, .22); }
+dl.casas dt { font: 700 15px "Cinzel", serif; color: var(--c); margin-bottom: 3px; }
+dl.casas dt::before { content: "⚜ "; }
+dl.casas dd { margin: 0; font-size: 16.5px; }
+dl.casas .lema-casa { display: block; font-style: italic; color: var(--cuero); margin-bottom: 3px; font-weight: 600; }
+
+/* Imagen adicional */
+figure.retrato { margin: 18px auto; max-width: 320px; text-align: center; }
+figure.retrato button {
+    display: block;
+    width: 100%;
+    padding: 6px;
+    border: 2px solid var(--cuero);
+    border-radius: 6px;
+    background: #fbf4e2;
+    cursor: zoom-in;
+    box-shadow: 0 12px 30px rgba(40, 20, 5, .4);
+    transform: rotate(-1.2deg);
+    transition: transform .6s cubic-bezier(.16, 1, .3, 1);
+}
+figure.retrato button:hover { transform: rotate(0) scale(1.02); }
+figure.retrato img { display: block; width: 100%; height: auto; border-radius: 3px; }
+figure.retrato figcaption { margin-top: 10px; font-size: 15px; font-style: italic; color: var(--sepia); }
+
+/* Bienvenida */
+.bienvenida { text-align: center; }
+.bienvenida .runa-grande { width: 86px; height: 86px; margin: 4px auto 6px; display: block; animation: flotar 5s ease-in-out infinite; }
+.bienvenida h2 { font-family: "Cinzel Decorative", "Cinzel", serif; color: var(--burdeos); margin: 0 0 12px; font-size: 30px; }
+.bienvenida p { margin: 0 auto 12px; max-width: 460px; }
+.bienvenida .leyenda-zonas { justify-content: center; margin-top: 18px; }
+
+/* Visor */
+#visor {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    background: rgba(12, 6, 2, .88);
+    backdrop-filter: blur(5px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .35s ease, visibility .35s ease;
+    cursor: zoom-out;
+}
+#visor.abierto { opacity: 1; visibility: visible; }
+#visor img { max-width: min(90vw, 520px); max-height: 85vh; border: 6px solid var(--pergamino); border-radius: 6px; box-shadow: 0 30px 80px rgba(0, 0, 0, .7); transform: scale(.9) rotate(-2deg); transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
+#visor.abierto img { transform: none; }
+
+footer { text-align: center; padding: 4px 20px 28px; color: #d8b88a; font-size: 15px; font-style: italic; text-shadow: 0 2px 6px #000; }
+footer span { color: var(--oro); font-style: normal; font-family: "Cinzel", serif; font-size: 13px; letter-spacing: .08em; }
+
+/* =========================================================
+   ANIMACIONES
+   ========================================================= */
+@keyframes dibujar { to { stroke-dashoffset: 0; } }
+@keyframes abrirOjo { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes aparecer { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes salir { to { opacity: 0; transform: translateY(-14px); filter: blur(3px); } }
+@keyframes brillo { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@keyframes latido { 50% { opacity: .35; } }
+@keyframes marchar { to { stroke-dashoffset: -52; } }
+@keyframes respirar { 50% { opacity: .45; } }
+@keyframes crepitar {
+    0%, 100% { opacity: .85; transform: scale(1); }
+    12% { opacity: 1; transform: scale(1.02); }
+    25% { opacity: .78; }
+    41% { opacity: .95; transform: scale(1.01); }
+    58% { opacity: .82; transform: scale(.99); }
+    73% { opacity: 1; }
+    88% { opacity: .8; transform: scale(1.015); }
+}
+@keyframes subir { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 10px), -120px) scale(.3); } }
+@keyframes humo { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 20% { opacity: .45; } 100% { opacity: 0; transform: translate(var(--dx, -10px), -110px) scale(2.2); } }
+@keyframes titilar { 50% { opacity: .1; transform: scale(.4) rotate(45deg); } }
+@keyframes latidoOjo { 0%, 100% { opacity: .5; transform: scale(1); } 50% { opacity: .95; transform: scale(1.18); } }
+@keyframes onda { 0% { opacity: .8; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes parpadeo { from { opacity: .7; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
+@keyframes agitar { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+@keyframes ondaBoton { to { transform: scale(4); opacity: 0; } }
+@keyframes desplegar { from { opacity: 0; transform: translateY(10px) scaleY(.85); } to { opacity: 1; transform: none; } }
+@keyframes sellar { from { transform: scale(2.2) rotate(-25deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes flotar { 50% { transform: translateY(-7px); } }
+
+/* =========================================================
+   PANTALLAS PEQUEÑAS
+   ========================================================= */
+@media (max-width: 1150px) {
+    .reino { grid-template-columns: 1fr; }
+    .columna-mapa, .columna-info { position: static; height: auto; min-height: 0; }
+    .marco { max-width: 100%; }
+    .marco-info { overflow: visible; }
+    #informacion { height: auto; overflow: visible; }
+    .cabecera-interior { flex-direction: column; align-items: flex-start; }
+    .leyenda-zonas { justify-content: flex-start; }
+}
+@media (max-width: 640px) {
+    .fila-form { grid-template-columns: 1fr; }
+    #indice ol { grid-template-columns: 1fr; }
+    dl.casas { grid-template-columns: 1fr; }
+    #informacion { padding: 20px 18px 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    html, #informacion { scroll-behavior: auto; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ====================== FONDO ====================== -->
+<div class="escenario" aria-hidden="true">
+    <div class="cielo-humo"></div>
+    <div class="resplandor"></div>
+    <svg id="montanas" class="capa-paisaje" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice"></svg>
+    <canvas id="brasasFondo"></canvas>
+    <svg id="bosqueLejano" class="capa-paisaje" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"></svg>
+    <svg id="bosqueCercano" class="capa-paisaje" viewBox="0 0 1600 220" preserveAspectRatio="xMidYMax slice"></svg>
+</div>
+
+<!-- ====================== INTRO ====================== -->
+<div id="intro" role="presentation" title="Haz clic para entrar">
+    <div class="intro-contenido">
+        <svg class="intro-emblema" viewBox="0 0 160 160" aria-hidden="true">
+            <circle class="trazo" cx="80" cy="80" r="72"/>
+            <circle class="trazo" cx="80" cy="80" r="61"/>
+            <path class="trazo" d="M80 8 L87 73 L152 80 L87 87 L80 152 L73 87 L8 80 L73 73 Z"/>
+            <g class="ojo-intro">
+                <path d="M40 80 Q80 48 120 80 Q80 112 40 80 Z" fill="#ff8a2e"/>
+                <ellipse cx="80" cy="80" rx="4" ry="17" fill="#120804"/>
+            </g>
+        </svg>
+        <div class="intro-titulo">El Reino del Piso 3ºF</div>
+        <div class="intro-sub">Desenrollando el mapa junto al fuego…</div>
+        <div class="intro-saltar">PULSA PARA ENTRAR</div>
+    </div>
+</div>
+
+<!-- ====================== CABECERA ====================== -->
+<header class="cabecera">
+    <div class="cabecera-interior">
+        <div class="marca">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="32" r="29" fill="#4e1212" stroke="#d9b45a" stroke-width="2.5"/>
+                <path d="M12 32 Q32 14 52 32 Q32 50 12 32Z" fill="#ff8a2e"/>
+                <ellipse cx="32" cy="32" rx="3" ry="10" fill="#120804"/>
+            </svg>
+            <div>
+                <h1>El Reino del Piso 3ºF</h1>
+                <p>Crónica de cuatro habitantes, una ducha y un único mando</p>
+            </div>
+        </div>
+        <nav class="leyenda-zonas" id="atajos" aria-label="Acceso rápido a las regiones"></nav>
+    </div>
+</header>
+
+<!-- ====================== CONTENIDO ====================== -->
+<main class="reino">
+
+    <!-- ---------- Columna del mapa ---------- -->
+    <div class="columna-mapa">
+        <div class="marco entra" id="marco" style="--d:0">
+            <img id="mapa" src="img/mapa-3f.webp" width="1200" height="960"
+                 alt="Mapa del Reino del Piso 3ºF" usemap="#reino">
+
+            <!-- Capa SVG para la iluminación (rollover) y el ambiente animado -->
+            <svg class="capa" id="capa" viewBox="0 0 1200 960" aria-hidden="true">
+                <defs>
+                    <filter id="difuminar" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="11"/></filter>
+                    <radialGradient id="auraOjo"><stop offset=".35" stop-color="#ff6a1a" stop-opacity=".6"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
+                    <radialGradient id="auraVela"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient>
+                    <mask id="mascara"><rect width="1200" height="960" fill="#fff"/><g id="huecos"></g></mask>
+                </defs>
+                <g id="ambiente">
+                    <circle class="pulso-ojo" cx="660" cy="563" r="92" fill="url(#auraOjo)"/>
+                    <circle class="llama-vela" cx="470" cy="812" r="40" fill="url(#auraVela)"/>
+                    <g id="humos"></g>
+                    <g id="brasas"></g>
+                    <g id="copos"></g>
+                    <ellipse class="onda" cx="137" cy="765" rx="30" ry="62"/>
+                    <ellipse class="onda" cx="137" cy="765" rx="30" ry="62" style="animation-delay:1.75s"/>
+                </g>
+                <rect id="velo" width="1200" height="960" fill="#0c0603" mask="url(#mascara)"/>
+                <g id="luces"></g>
+            </svg>
+
+            <div class="luz-fuego"></div>
+            <div id="etiqueta" role="status"><strong></strong><span></span></div>
+        </div>
+
+        <!-- Mapa de imagen: las coordenadas originales se guardan en data-coords
+             y JavaScript las adapta al tamaño con el que se ve la imagen -->
+        <map name="reino" id="mapaZonas">
+            <area shape="rect" coords="75,135,225,420" data-coords="75,135,225,420"
+                  href="#nevera" data-zona="nevera" alt="Tierras Heladas" title="Tierras Heladas">
+            <area shape="poly" coords="285,435,338,330,375,255,405,203,438,255,477,330,525,435"
+                  data-coords="285,435,338,330,375,255,405,203,438,255,477,330,525,435"
+                  href="#montana" data-zona="montana" alt="Montaña del Destino" title="Montaña del Destino">
+            <area shape="rect" coords="705,285,1050,435" data-coords="705,285,1050,435"
+                  href="#trono" data-zona="trono" alt="Trono de Hierro" title="Trono de Hierro">
+            <area shape="circle" coords="660,563,53" data-coords="660,563,53"
+                  href="#ojo" data-zona="ojo" alt="El Ojo que Todo lo Ve" title="El Ojo que Todo lo Ve">
+            <area shape="rect" coords="68,653,413,878" data-coords="68,653,413,878"
+                  href="#moria" data-zona="moria" alt="Cámaras de Moria" title="Cámaras de Moria">
+        </map>
+
+        <p class="pista">Pasa el ratón por el mapa para despertar sus regiones · también con <kbd>Tab</kbd> y <kbd>Enter</kbd></p>
+
+        <!-- Formulario de valoración: siempre visible -->
+        <section class="pergamino consejo entra" style="--d:1" aria-labelledby="tituloConsejo">
+            <h2 class="titulo-tarjeta" id="tituloConsejo">JUICIO ANTE EL CONSEJO</h2>
+            <form id="formulario" class="fila-form" autocomplete="off" novalidate>
+                <div class="campo">
+                    <input type="text" id="zonaSeleccionada" readonly placeholder=" ">
+                    <label for="zonaSeleccionada">Región elegida</label>
+                </div>
+                <div class="campo" id="campoValoracion">
+                    <input type="text" id="valoracion" maxlength="140" placeholder=" ">
+                    <label for="valoracion">Tu valoración</label>
+                    <span class="contador" id="contador">0/140</span>
+                </div>
+                <button type="submit" class="boton" id="botonValorar">Proclamar valoración</button>
+            </form>
+            <div id="resultado" aria-live="polite"></div>
+        </section>
+
+    </div>
+
+    <!-- ---------- Columna derecha ---------- -->
+    <div class="columna-info">
+
+        <!-- Índice (contenedor independiente y reutilizado) -->
+        <nav id="indice" class="pergamino oculto entra" style="--d:2" aria-label="Índice de la región">
+            <h2 class="titulo-tarjeta">ÍNDICE · <span id="tituloIndice">ELIGE UNA REGIÓN</span></h2>
+            <ol>
+                <li><a id="enlace1" href="#"><small>Capítulo I</small>Crónicas del reino</a></li>
+                <li><a id="enlace2" href="#"><small>Capítulo II</small>Moradores y amenazas</a></li>
+                <li><a id="enlace3" href="#"><small>Capítulo III</small>Tesoros y botín</a></li>
+            </ol>
+        </nav>
+
+        <!-- Contenedor de información -->
+        <div class="pergamino marco-info entra" style="--d:3">
+            <div id="progreso"></div>
+            <article id="informacion" tabindex="-1">
+                <div class="contenido-zona bienvenida">
+                    <svg class="runa-grande" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="50" r="44" fill="none" stroke="#7a1f1f" stroke-width="1.4" stroke-dasharray="3 5"/>
+                        <path d="M50 8 L56 44 L92 50 L56 56 L50 92 L44 56 L8 50 L44 44 Z" fill="#f3d98a" stroke="#5b3a1e" stroke-width="1.4"/>
+                        <circle cx="50" cy="50" r="7" fill="#7a1f1f"/>
+                    </svg>
+                    <h2>Bienvenido, viajero</h2>
+                    <p>
+                        Has llegado al Reino del Piso 3ºF, tierra de cuatro habitantes, una sola ducha y un único mando a distancia.
+                        Pocos han cruzado su Puerta Negra y han vuelto para contarlo con la ropa limpia.
+                    </p>
+                    <p>
+                        Recorre el mapa y pulsa sobre cualquiera de sus cinco regiones para conocer sus crónicas, los peligros que
+                        la acechan y los tesoros que esconde. Que los dioses antiguos y los nuevos te protejan.
+                    </p>
+                    <div class="leyenda-zonas" id="atajosBienvenida"></div>
+                </div>
+            </article>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <span>Práctica 02 · Mapa sensible · Versión IA</span><br>
+    Lenguaje de Marcas · Miguel Ángel Herrera Serrano
+</footer>
+
+<div id="visor" role="dialog" aria-modal="true" aria-label="Imagen ampliada"><img alt=""></div>
+
+
+<!-- =====================================================================
+     CONTENIDO DE LAS ZONAS (plantillas que JavaScript clona al elegir zona)
+     ===================================================================== -->
+
+<!-- ===== 1. TIERRAS HELADAS ===== -->
+<template id="tpl-nevera">
+    <div class="contenido-zona">
+        <header class="cabecera-zona">
+            <p class="lema">Más allá del Muro</p>
+            <h2>Tierras Heladas</h2>
+            <div class="separador"></div>
+        </header>
+
+        <section id="nevera-cronicas">
+            <h3><span class="num">I</span>Crónicas del reino</h3>
+            <p>
+                Antes de que existiera el reino, cuando los cuatro habitantes firmaron el Contrato de Arrendamiento, ya se alzaba
+                en el rincón de la cocina un monolito blanco que zumbaba día y noche. Los antiguos lo llamaron <b>las Tierras
+                Heladas</b>, y se dice que lo levantaron los primeros inquilinos, de los que hoy solo queda un imán de una pizzería
+                que cerró en 2019 y un bote de mostaza que nadie se atreve a tirar.
+            </p>
+            <p>
+                El territorio está dividido en feudos: cada balda pertenece a un señor distinto, y la ley es implacable. En lo más
+                alto se encuentra el congelador, conocido como <b>Más allá del Muro</b>, una tierra donde el invierno nunca termina
+                y a la que solo se viaja en busca de hielo o de pizzas de emergencia.
+            </p>
+            <blockquote class="cita">«Quien toma alimento de una balda ajena paga con la vergüenza en el grupo de WhatsApp.»</blockquote>
+        </section>
+
+        <section id="nevera-moradores">
+            <h3><span class="num">II</span>Moradores y amenazas</h3>
+            <p>
+                Los cartógrafos del reino han elaborado este censo de los feudos helados, actualizado tras la última inspección
+                (y el último disgusto):
+            </p>
+            <div class="tabla-envoltorio">
+                <table>
+                    <caption>Censo de los feudos helados · Archivo del Consejo</caption>
+                    <thead>
+                        <tr><th>Feudo</th><th>Señor</th><th>Víveres</th><th>Amenaza</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Más allá del Muro</td><td>Nadie lo reclama</td><td>Táper de lentejas de 2023</td><td><span class="nivel n4">Extrema</span></td></tr>
+                        <tr><td>Balda alta</td><td>Lady Marta</td><td>Yogures contados uno a uno</td><td><span class="nivel n2">Media</span></td></tr>
+                        <tr><td>Balda central</td><td>Sir Javi el que Nunca Friega</td><td>Media cebolla solitaria</td><td><span class="nivel n1">Baja</span></td></tr>
+                        <tr><td>Balda baja</td><td>Lord Pablo el Hambriento</td><td>Embutido de la tierra natal</td><td><span class="nivel n3">Alta</span></td></tr>
+                        <tr><td>La puerta</td><td>Tierra de todos</td><td>Salsas de origen desconocido</td><td><span class="nivel n4">Muy alta</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                La mayor amenaza son los <b>Caminantes Blancos</b>: alimentos olvidados que, con el paso de las lunas, han desarrollado
+                vida propia. Su señor es el temido <b>Rey de la Noche</b>, un táper de lentejas del congelador que nadie se atreve a
+                abrir porque nadie recuerda quién lo cocinó. Los pocos que lo han mirado de frente aseguran que sus ojos brillan en azul.
+            </p>
+            <figure class="retrato">
+                <button type="button" class="ampliar" data-src="img/rey-de-la-noche.png" aria-label="Ampliar el retrato del Rey de la Noche">
+                    <img src="img/rey-de-la-noche.png" alt="El Rey de la Noche: un táper de lentejas congelado con corona de hielo y ojos azules" width="440" height="520" loading="lazy">
+                </button>
+                <figcaption>Retrato del Rey de la Noche, pintado por un valiente que solo abrió la puerta del congelador.</figcaption>
+            </figure>
+        </section>
+
+        <section id="nevera-tesoros">
+            <h3><span class="num">III</span>Tesoros y botín</h3>
+            <p>
+                A pesar de sus peligros, las Tierras Heladas guardan los tesoros más codiciados del reino. El más legendario es la
+                <b>Última Cerveza</b>, que según la profecía aparece al fondo de la balda baja justo cuando ya nadie la busca. También
+                se habla de un queso curado traído de las tierras del pueblo de Lord Pablo, protegido por una nota que dice
+                «NO TOCAR. VA EN SERIO».
+            </p>
+            <p>
+                Los viajeros que se aventuran Más allá del Muro pueden regresar con cubitos de hielo milenarios o con una pizza
+                congelada, el arma definitiva contra el hambre de los domingos por la noche.
+            </p>
+        </section>
+    </div>
+</template>
+
+<!-- ===== 2. MONTAÑA DEL DESTINO ===== -->
+<template id="tpl-montana">
+    <div class="contenido-zona">
+        <header class="cabecera-zona">
+            <p class="lema">Donde los platos esperan su final</p>
+            <h2>Montaña del Destino</h2>
+            <div class="separador"></div>
+        </header>
+
+        <section id="montana-cronicas">
+            <h3><span class="num">I</span>Crónicas del reino</h3>
+            <p>
+                En el corazón de la cocina se alza un volcán de vajilla que crece cada día. Los habitantes lo llaman
+                <b>la Montaña del Destino</b>, porque todos saben que algún día alguien tendrá que enfrentarse a ella, y nadie
+                quiere ser ese alguien.
+            </p>
+            <p>
+                Las crónicas cuentan que todo empezó con un solo plato dejado «en remojo» por Sir Javi una tarde de otoño. Sobre
+                él se posó un vaso, después una sartén, después otro plato… Y así, capa a capa, como se forman las cordilleras de
+                la Tierra Media, nació una montaña de loza que hoy proyecta su sombra sobre toda la encimera.
+            </p>
+            <blockquote class="cita">«Un plato en remojo no es un plato fregado. Es una promesa que nadie piensa cumplir.»</blockquote>
+        </section>
+
+        <section id="montana-moradores">
+            <h3><span class="num">II</span>Moradores y amenazas</h3>
+            <p>
+                En sus laderas habitan criaturas que ningún bestiario se atreve a describir: restos de macarrones fosilizados,
+                islas de aceite flotantes y un tenedor que lleva tanto tiempo bajo el agua que ya se le considera un ser acuático.
+                En la cima, una sartén con restos de huevo frito brilla con el resplandor rojizo de la lava.
+            </p>
+            <p>Para destruir la Montaña, los sabios escribieron una antigua profecía que debe seguirse paso a paso, sin saltarse ninguno:</p>
+            <ol class="profecia">
+                <li>Quien saque el primer plato quedará condenado a fregarlos todos. Elige bien tu momento.</li>
+                <li>Llena la pila con agua tan caliente como el aliento de un dragón.</li>
+                <li>Vierte el detergente sagrado, pero solo un chorrito: el bote es de Lady Marta y lo tiene medido.</li>
+                <li>Empieza por los vasos, que son los más puros y los que menos sufren.</li>
+                <li>Sigue por los platos, de arriba abajo, como quien desmonta las almenas de una torre enemiga.</li>
+                <li>Enfréntate a la sartén. Si es necesario, déjala en remojo y huye (así empezó todo).</li>
+                <li>Deja la vajilla en el escurridor y anuncia tu hazaña en el grupo para que los bardos la canten.</li>
+            </ol>
+        </section>
+
+        <section id="montana-tesoros">
+            <h3><span class="num">III</span>Tesoros y botín</h3>
+            <p>
+                Quien llegue al fondo de la Montaña encontrará tesoros perdidos hace semanas: la cuchara buena que todos daban por
+                desaparecida, el táper con su tapa a juego (algo que solo ocurre una vez cada era) y, sobre todo, la libertad de
+                poder usar la pila de nuevo.
+            </p>
+            <p>
+                Pero el mayor botín no es material: quien friega la Montaña entera gana el derecho a decir <i>«yo fregué la última
+                vez»</i> durante tres semanas, el poder más temido de todo el reino.
+            </p>
+        </section>
+    </div>
+</template>
+
+<!-- ===== 3. TRONO DE HIERRO ===== -->
+<template id="tpl-trono">
+    <div class="contenido-zona">
+        <header class="cabecera-zona">
+            <p class="lema">El asiento que todos desean</p>
+            <h2>Trono de Hierro</h2>
+            <div class="separador"></div>
+        </header>
+
+        <section id="trono-cronicas">
+            <h3><span class="num">I</span>Crónicas del reino</h3>
+            <p>
+                En el salón, frente al gran Palantír de 55 pulgadas, se alza el asiento más deseado del reino: un sofá de tres plazas
+                que los habitantes llaman <b>el Trono de Hierro</b>. No por su dureza (es bastante cómodo), sino por las incontables
+                batallas que se han librado para sentarse en él.
+            </p>
+            <p>
+                Cuenta la leyenda que fue comprado de segunda mano a un señor de Wallapop que nunca quiso decir por qué lo vendía.
+                Desde entonces, quien lo ocupa controla el Palantír, y quien controla el Palantír decide qué se ve en el reino.
+            </p>
+            <blockquote class="cita">«Cuando juegas al juego del sofá, o ganas o te sientas en la silla de la cocina.»</blockquote>
+        </section>
+
+        <section id="trono-moradores">
+            <h3><span class="num">II</span>Moradores y amenazas</h3>
+            <p>Cuatro grandes Casas se disputan el Trono cada noche, cada una con su lema y su estrategia de conquista:</p>
+            <dl class="casas">
+                <div style="--c:#e5484d">
+                    <dt>Casa Netflix</dt>
+                    <dd><span class="lema-casa">«Se acerca el siguiente episodio»</span>Liderada por Lady Marta, puede ocupar el Trono durante temporadas enteras sin moverse.</dd>
+                </div>
+                <div style="--c:#5b8cff">
+                    <dt>Casa PlayStation</dt>
+                    <dd><span class="lema-casa">«Solo una partida más»</span>Sir Javi y sus mandos inalámbricos atacan siempre de noche, cuando el reino duerme.</dd>
+                </div>
+                <div style="--c:#8dd48a">
+                    <dt>Casa Siesta</dt>
+                    <dd><span class="lema-casa">«El sofá no se comparte»</span>Lord Pablo se tumba a lo largo de las tres plazas después de comer y no hay diplomacia que lo mueva.</dd>
+                </div>
+                <div style="--c:#d8b25a">
+                    <dt>Casa Telediario</dt>
+                    <dd><span class="lema-casa">«Las noticias son oscuras y albergan horrores»</span>Solo aparece a las tres y a las nueve, pero nadie se atreve a discutirle.</dd>
+                </div>
+            </dl>
+            <p>
+                La amenaza más peligrosa, sin embargo, se esconde entre los cojines: migas, monedas perdidas y algún calcetín
+                desaparecido que nadie ha reclamado jamás.
+            </p>
+        </section>
+
+        <section id="trono-tesoros">
+            <h3><span class="num">III</span>Tesoros y botín</h3>
+            <p>
+                El mayor tesoro del Trono es <b>el Mando Único</b>, forjado en las fábricas de Oriente y capaz de dominar el Palantír,
+                la barra de sonido y hasta el aire acondicionado. Cuando se acerca al fuego del brasero, sobre su carcasa aparece
+                una inscripción en letras antiguas:
+            </p>
+            <blockquote class="cita">«Un mando para gobernarlos a todos, un mando para encontrarlos, un mando para atraerlos a todos y atarlos en las tinieblas.»</blockquote>
+            <p>
+                Muchos lo han buscado durante horas, levantando cojines y maldiciendo a sus compañeros. Casi siempre aparece en el
+                mismo lugar: debajo de quien jura no tenerlo.
+            </p>
+        </section>
+    </div>
+</template>
+
+<!-- ===== 4. EL OJO QUE TODO LO VE ===== -->
+<template id="tpl-ojo">
+    <div class="contenido-zona">
+        <header class="cabecera-zona">
+            <p class="lema">Custodio de la red del reino</p>
+            <h2>El Ojo que Todo lo Ve</h2>
+            <div class="separador"></div>
+        </header>
+
+        <section id="ojo-cronicas">
+            <h3><span class="num">I</span>Crónicas del reino</h3>
+            <p>
+                En mitad del pasillo, sobre el Camino del Rey, vigila sin descanso <b>el Ojo que Todo lo Ve</b>. Los forasteros lo
+                llaman «router», pero los habitantes saben que es mucho más: su luz sostiene las comunicaciones del reino, y de él
+                dependen los mensajes, las series y los apuntes del campus virtual.
+            </p>
+            <p>
+                Fue instalado por un técnico venido de lejanas tierras que tardó tres semanas en llegar y quince minutos en marcharse.
+                Desde entonces el Ojo observa todo lo que ocurre en el piso, y se dice que conoce cada página visitada por cada
+                habitante. Nadie quiere saber qué piensa de ellos.
+            </p>
+        </section>
+
+        <section id="ojo-moradores">
+            <h3><span class="num">II</span>Moradores y amenazas</h3>
+            <p>
+                El Ojo es caprichoso. Cuando su luz es verde, el reino vive en paz. Pero cuando se vuelve roja cae la Oscuridad:
+                las series se detienen, las partidas online se pierden y los trabajos no se entregan. En esos momentos el pasillo se
+                llena de habitantes desesperados que lo miran fijamente, como si así fuera a funcionar mejor.
+            </p>
+            <p>
+                Su mayor enemigo es Sir Javi, que descarga juegos colosales en las horas de máxima actividad y deja al resto del reino
+                con la velocidad de un mensajero a pie. También se sospecha que el vecino del 3ºE ha intentado varias veces adivinar
+                la contraseña.
+            </p>
+            <blockquote class="cita">«Una luz roja en el pasillo. Un grito en la habitación de al lado. La Oscuridad ha llegado.»</blockquote>
+        </section>
+
+        <section id="ojo-tesoros">
+            <h3><span class="num">III</span>Tesoros y botín</h3>
+            <p>
+                El tesoro más preciado del Ojo es su contraseña, escrita en runas casi ilegibles en una pegatina bajo su base. Para
+                recuperar su favor cuando cae la Oscuridad, los magos del reino recopilaron estos hechizos:
+            </p>
+            <ul class="hechizos">
+                <li><b>Reinicio Ancestral:</b> apagar el Ojo, contar hasta diez en voz baja y volver a encenderlo.</li>
+                <li><b>Destierro del Descargador:</b> gritar el nombre de Sir Javi por el pasillo hasta que pause su descarga.</li>
+                <li><b>Peregrinaje del Portátil:</b> llevar el portátil hasta el pasillo y trabajar sentado en el suelo.</li>
+                <li><b>Invocación del Técnico:</b> llamar a atención al cliente y sobrevivir a la música de espera.</li>
+                <li><b>Plegaria Final:</b> mirar fijamente la luz roja hasta que se vuelva verde por pura vergüenza.</li>
+            </ul>
+            <p>
+                Quien domine estos hechizos recibirá el mayor de los botines: una conexión estable durante la entrega de una práctica
+                a las 23:59.
+            </p>
+        </section>
+    </div>
+</template>
+
+<!-- ===== 5. CÁMARAS DE MORIA ===== -->
+<template id="tpl-moria">
+    <div class="contenido-zona">
+        <header class="cabecera-zona">
+            <p class="lema">Reino de la cal y el eco</p>
+            <h2>Cámaras de Moria</h2>
+            <div class="separador"></div>
+        </header>
+
+        <section id="moria-cronicas">
+            <h3><span class="num">I</span>Crónicas del reino</h3>
+            <p>
+                Al fondo del pasillo, tras una puerta en la que alguien escribió <i>«Habla, amigo, y entra»</i> (la contraseña es
+                «¿hay alguien?»), se encuentran <b>las Cámaras de Moria</b>: un reino subterráneo de azulejos oscuros, ecos misteriosos
+                y una luz que parpadea desde hace dos cursos.
+            </p>
+            <p>
+                En sus mejores tiempos, las Cámaras brillaban con el resplandor de la lejía y el perfume de los ambientadores. Pero los
+                habitantes cavaron demasiado hondo en la pereza y despertaron algo que dormía en las juntas de los azulejos. Desde
+                entonces nadie limpia el baño sin antes encomendarse a los dioses.
+            </p>
+        </section>
+
+        <section id="moria-moradores">
+            <h3><span class="num">II</span>Moradores y amenazas</h3>
+            <p>
+                En las profundidades de la bañera habita el <b>Guardián del Agua</b>, una criatura de pelos y jabón que atrapa a quien
+                se acerca al desagüe. En el techo crece una mancha de humedad con forma de dragón, y bajo la cal del grifo duerme el
+                temible <b>Balrog de la Cal</b>, contra el que ningún producto de limpieza ha podido nada.
+            </p>
+            <p>Pero la amenaza más terrible es el agua caliente, que se agota sin aviso. Para evitar guerras, el Consejo estableció estos turnos sagrados:</p>
+            <div class="tabla-envoltorio">
+                <table>
+                    <caption>Turnos sagrados de la ducha</caption>
+                    <thead>
+                        <tr><th>Hora</th><th>Habitante</th><th>Agua caliente</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>07:00</td><td>Lady Marta</td><td>Abundante, como los ríos de Rivendel</td></tr>
+                        <tr><td>07:20</td><td>Lord Pablo</td><td>Templada, como un abrazo de despedida</td></tr>
+                        <tr><td>07:40</td><td>Sir Javi</td><td>Fría, como el corazón de un Lannister</td></tr>
+                        <tr><td>08:00</td><td>El Bardo</td><td>Más allá del Muro</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <blockquote class="cita">«¡No podéis pasar!», gritó el último en ducharse. Nadie le hizo caso.</blockquote>
+        </section>
+
+        <section id="moria-tesoros">
+            <h3><span class="num">III</span>Tesoros y botín</h3>
+            <p>
+                Las Cámaras esconden riquezas que ningún enano soñó jamás: el último rollo de papel higiénico, guardado en un armario
+                secreto para los tiempos de escasez; un champú de lujo que nadie admite haber comprado pero que todos usan a
+                escondidas; y el desatascador, arma legendaria que solo se empuña en las horas más oscuras.
+            </p>
+            <p>
+                El mayor de todos es el <b>mithril del baño</b>: una toalla limpia, suave y recién tendida. Quien la encuentre debe
+                usarla con respeto, porque nadie sabe cuándo volverá a verse otra igual.
+            </p>
+        </section>
+    </div>
+</template>
+
+
+
+<script>
+"use strict";
+
+/* =========================================================
+   DATOS DE LAS ZONAS
+   luz:   color brillante para el mapa (rollover)
+   tinta: color oscuro para los textos sobre pergamino
+   ========================================================= */
+const ZONAS = {
+    nevera:  { nombre: "Tierras Heladas",       lema: "Más allá del Muro",                 luz: "#9fe8ff", tinta: "#1f5a73" },
+    montana: { nombre: "Montaña del Destino",   lema: "Donde los platos esperan su final", luz: "#ff8a2a", tinta: "#a3360c" },
+    trono:   { nombre: "Trono de Hierro",       lema: "El asiento que todos desean",       luz: "#ffd34d", tinta: "#7a1f1f" },
+    ojo:     { nombre: "El Ojo que Todo lo Ve", lema: "Custodio de la red del reino",      luz: "#ff4a1a", tinta: "#8a2b0a" },
+    moria:   { nombre: "Cámaras de Moria",      lema: "Reino de la cal y el eco",          luz: "#6dffa5", tinta: "#2e6a45" }
+};
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const $ = (sel) => document.querySelector(sel);
+const mapa = $("#mapa");
+const marco = $("#marco");
+const areas = [...document.querySelectorAll("#mapaZonas area")];
+const etiqueta = $("#etiqueta");
+const informacion = $("#informacion");
+
+let zonaActual = null;
+let observadorSecciones = null;
+
+
+/* =========================================================
+   1. ADAPTAR LAS COORDENADAS DEL MAPA AL TAMAÑO REAL
+   ========================================================= */
+function escalarAreas() {
+    if (!mapa.clientWidth) return;
+    const factor = mapa.clientWidth / (mapa.naturalWidth || 1200);
+    areas.forEach((area) => {
+        area.coords = area.dataset.coords.split(",").map((n) => Math.round(Number(n) * factor)).join(",");
+    });
+}
+
+
+/* =========================================================
+   2. CAPA DE LUZ (ROLLOVER) GENERADA A PARTIR DE LAS ÁREAS
+   ========================================================= */
+function crearForma(area) {
+    const c = area.dataset.coords.split(",").map(Number);
+    let forma;
+    if (area.shape === "rect") {
+        forma = document.createElementNS(SVG_NS, "rect");
+        forma.setAttribute("x", c[0]);
+        forma.setAttribute("y", c[1]);
+        forma.setAttribute("width", c[2] - c[0]);
+        forma.setAttribute("height", c[3] - c[1]);
+        forma.setAttribute("rx", 8);
+    } else if (area.shape === "circle") {
+        forma = document.createElementNS(SVG_NS, "circle");
+        forma.setAttribute("cx", c[0]);
+        forma.setAttribute("cy", c[1]);
+        forma.setAttribute("r", c[2]);
+    } else {
+        forma = document.createElementNS(SVG_NS, "polygon");
+        const puntos = [];
+        for (let i = 0; i < c.length; i += 2) puntos.push(c[i] + "," + c[i + 1]);
+        forma.setAttribute("points", puntos.join(" "));
+    }
+    return forma;
+}
+
+function construirLuces() {
+    areas.forEach((area) => {
+        const id = area.dataset.zona;
+        const grupo = document.createElementNS(SVG_NS, "g");
+        grupo.classList.add("luz");
+        grupo.dataset.zona = id;
+        grupo.style.setProperty("--c", ZONAS[id].luz);
+        ["halo", "relleno", "borde", "filo"].forEach((clase) => {
+            const f = crearForma(area);
+            f.classList.add(clase);
+            grupo.appendChild(f);
+        });
+        $("#luces").appendChild(grupo);
+
+        const hueco = crearForma(area);
+        hueco.setAttribute("fill", "#000");
+        hueco.classList.add("hueco");
+        hueco.dataset.zona = id;
+        $("#huecos").appendChild(hueco);
+    });
+}
+
+function iluminar(id) {
+    document.querySelectorAll(".luz").forEach((g) => g.classList.toggle("hover", g.dataset.zona === id));
+    document.querySelectorAll(".hueco").forEach((h) => h.classList.toggle("visible", h.dataset.zona === id));
+    marco.classList.add("enfocado");
+}
+
+function apagar() {
+    document.querySelectorAll(".luz.hover").forEach((g) => g.classList.remove("hover"));
+    document.querySelectorAll(".hueco.visible").forEach((h) => h.classList.remove("visible"));
+    marco.classList.remove("enfocado");
+    etiqueta.classList.remove("visible");
+}
+
+
+/* =========================================================
+   3. ETIQUETA FLOTANTE QUE SIGUE AL RATÓN
+   ========================================================= */
+function mostrarEtiqueta(id, x, y) {
+    const z = ZONAS[id];
+    etiqueta.style.setProperty("--c", z.luz);
+    etiqueta.querySelector("strong").textContent = z.nombre;
+    etiqueta.querySelector("span").textContent = z.lema;
+    moverEtiqueta(x, y);
+    etiqueta.classList.add("visible");
+}
+
+function moverEtiqueta(x, y) {
+    const r = marco.getBoundingClientRect();
+    etiqueta.style.left = (x - r.left) + "px";
+    etiqueta.style.top = (y - r.top) + "px";
+}
+
+function centroArea(area) {
+    const c = area.coords.split(",").map(Number);
+    const r = marco.getBoundingClientRect();
+    let cx, cy;
+    if (area.shape === "circle") { cx = c[0]; cy = c[1] - c[2]; }
+    else if (area.shape === "rect") { cx = (c[0] + c[2]) / 2; cy = c[1]; }
+    else {
+        const xs = c.filter((_, i) => i % 2 === 0), ys = c.filter((_, i) => i % 2 === 1);
+        cx = (Math.min(...xs) + Math.max(...xs)) / 2; cy = Math.min(...ys);
+    }
+    return { x: r.left + cx, y: r.top + cy };
+}
+
+
+/* =========================================================
+   4. MOSTRAR LA INFORMACIÓN DE UNA ZONA
+   ========================================================= */
+function mostrar(id) {
+    if (!ZONAS[id] || id === zonaActual) return;
+    const z = ZONAS[id];
+    zonaActual = id;
+
+    document.documentElement.style.setProperty("--zona", z.tinta);
+    document.documentElement.style.setProperty("--zona-luz", z.luz);
+
+    document.querySelectorAll(".luz").forEach((g) => g.classList.toggle("seleccionada", g.dataset.zona === id));
+    document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("activa", c.dataset.zona === id));
+
+    // Índice reutilizable: solo cambian el título y los destinos de los enlaces
+    $("#indice").classList.remove("oculto");
+    $("#tituloIndice").textContent = z.nombre.toUpperCase();
+    $("#enlace1").href = "#" + id + "-cronicas";
+    $("#enlace2").href = "#" + id + "-moradores";
+    $("#enlace3").href = "#" + id + "-tesoros";
+
+    // Formulario: nombre de la zona y borrado de la valoración anterior
+    $("#zonaSeleccionada").value = z.nombre;
+    $("#zonaSeleccionada").parentElement.classList.add("lleno");
+    $("#resultado").innerHTML = "";
+
+    // Transición del contenido
+    const pintar = () => {
+        informacion.replaceChildren(document.getElementById("tpl-" + id).content.cloneNode(true));
+        [...informacion.querySelector(".contenido-zona").children].forEach((hijo, i) => hijo.style.setProperty("--i", i));
+        informacion.classList.remove("saliendo");
+        informacion.scrollTop = 0;
+        actualizarProgreso();
+        vigilarSecciones();
+        prepararAmpliables();
+    };
+
+    if (reducirMovimiento || !informacion.querySelector(".contenido-zona")) {
+        pintar();
+    } else {
+        informacion.classList.add("saliendo");
+        setTimeout(pintar, 260);
+    }
+
+    history.replaceState(null, "", "#" + id);
+}
+
+
+/* =========================================================
+   5. ÍNDICE: DESPLAZAMIENTO SUAVE Y SECCIÓN ACTUAL
+   ========================================================= */
+function irASeccion(evento) {
+    evento.preventDefault();
+    const destino = document.querySelector(evento.currentTarget.getAttribute("href"));
+    if (destino) destino.scrollIntoView({ behavior: reducirMovimiento ? "auto" : "smooth", block: "start" });
+}
+
+function marcarEnlace(idSeccion) {
+    ["enlace1", "enlace2", "enlace3"].forEach((e) => {
+        const enlace = document.getElementById(e);
+        enlace.classList.toggle("actual", enlace.getAttribute("href") === "#" + idSeccion);
+    });
+}
+
+function vigilarSecciones() {
+    if (observadorSecciones) observadorSecciones.disconnect();
+    const secciones = informacion.querySelectorAll("section");
+    if (!secciones.length) return;
+    marcarEnlace(secciones[0].id);
+    observadorSecciones = new IntersectionObserver((entradas) => {
+        entradas.forEach((e) => { if (e.isIntersecting) marcarEnlace(e.target.id); });
+    }, { root: window.innerWidth > 1150 ? informacion : null, rootMargin: "0px 0px -65% 0px" });
+    secciones.forEach((s) => observadorSecciones.observe(s));
+}
+
+function actualizarProgreso() {
+    const max = informacion.scrollHeight - informacion.clientHeight;
+    const p = max > 0 ? informacion.scrollTop / max : 0;
+    $("#progreso").style.transform = "scaleX(" + (zonaActual ? Math.max(p, 0.02) : 0) + ")";
+}
+
+
+/* =========================================================
+   6. FORMULARIO DE VALORACIÓN
+   ========================================================= */
+function escaparHTML(texto) {
+    const d = document.createElement("div");
+    d.textContent = texto;
+    return d.innerHTML;
+}
+
+function mostrarValoracion(evento) {
+    evento.preventDefault();
+    const zona = $("#zonaSeleccionada").value;
+    const campo = $("#valoracion");
+    const texto = campo.value.trim();
+
+    if (!zona || !texto) {
+        const objetivo = !zona ? $("#zonaSeleccionada").parentElement : $("#campoValoracion");
+        objetivo.classList.remove("agitar");
+        void objetivo.offsetWidth;
+        objetivo.classList.add("agitar");
+        if (!zona) {
+            $("#resultado").innerHTML = '<div class="veredicto"><span class="sello">!</span><p><i>Primero elige una región del mapa, viajero.</i></p></div>';
+        } else {
+            campo.focus();
+        }
+        return;
+    }
+
+    const inicial = zona.startsWith("El ") ? zona.charAt(3) : zona.charAt(0);
+    $("#resultado").innerHTML =
+        '<div class="veredicto" style="--c:' + ZONAS[zonaActual].tinta + '">' +
+            '<span class="sello">' + inicial + '</span>' +
+            '<p><b>' + escaparHTML(zona) + '</b>: <i>' + escaparHTML(texto) + '</i></p>' +
+        '</div>';
+}
+
+function efectoOnda(evento) {
+    const boton = evento.currentTarget;
+    const r = boton.getBoundingClientRect();
+    const onda = document.createElement("span");
+    const lado = Math.max(r.width, r.height);
+    onda.className = "onda-boton";
+    onda.style.width = onda.style.height = lado + "px";
+    onda.style.left = (evento.clientX - r.left - lado / 2) + "px";
+    onda.style.top = (evento.clientY - r.top - lado / 2) + "px";
+    boton.appendChild(onda);
+    setTimeout(() => onda.remove(), 650);
+}
+
+
+/* =========================================================
+   7. AMBIENTE DEL MAPA: BRASAS, HUMO Y ESCARCHA
+   ========================================================= */
+function crearAmbiente() {
+    for (let i = 0; i < 18; i++) {
+        const b = document.createElementNS(SVG_NS, "circle");
+        b.setAttribute("cx", 405 + (Math.random() * 20 - 10));
+        b.setAttribute("cy", 210);
+        b.setAttribute("r", (Math.random() * 2 + 1).toFixed(1));
+        b.classList.add("brasa");
+        b.style.setProperty("--dx", (Math.random() * 60 - 30).toFixed(0) + "px");
+        b.style.animationDelay = (Math.random() * 3.2).toFixed(2) + "s";
+        b.style.animationDuration = (2.4 + Math.random() * 1.8).toFixed(2) + "s";
+        $("#brasas").appendChild(b);
+    }
+    for (let i = 0; i < 5; i++) {
+        const h = document.createElementNS(SVG_NS, "circle");
+        h.setAttribute("cx", 405);
+        h.setAttribute("cy", 196);
+        h.setAttribute("r", 9);
+        h.classList.add("humo");
+        h.style.setProperty("--dx", (Math.random() * 30 - 22).toFixed(0) + "px");
+        h.style.animationDelay = (i * 1).toFixed(2) + "s";
+        $("#humos").appendChild(h);
+    }
+    for (let i = 0; i < 14; i++) {
+        const x = 85 + Math.random() * 130, y = 145 + Math.random() * 260;
+        const s = 2.5 + Math.random() * 3.5;
+        const p = document.createElementNS(SVG_NS, "path");
+        p.setAttribute("d", `M${x} ${y - s} L${x + s * .3} ${y - s * .3} L${x + s} ${y} L${x + s * .3} ${y + s * .3} L${x} ${y + s} L${x - s * .3} ${y + s * .3} L${x - s} ${y} L${x - s * .3} ${y - s * .3} Z`);
+        p.classList.add("copo");
+        p.style.animationDelay = (Math.random() * 2.6).toFixed(2) + "s";
+        $("#copos").appendChild(p);
+    }
+}
+
+
+/* =========================================================
+   8. FONDO: MONTE DEL DESTINO, BOSQUES Y BRASAS
+   ========================================================= */
+function aleatorio(semilla) {
+    return () => {
+        semilla = (semilla * 9301 + 49297) % 233280;
+        return semilla / 233280;
+    };
+}
+
+function pinos(svg, n, base, minH, maxH, color, semilla) {
+    const azar = aleatorio(semilla);
+    let d = "";
+    for (let i = 0; i < n; i++) {
+        const x = (i / n) * 1660 - 30 + azar() * 30;
+        const h = minH + azar() * (maxH - minH);
+        const w = h * (0.32 + azar() * 0.12);
+        const y = base + azar() * 12;
+        // pino de tres pisos
+        for (let piso = 0; piso < 3; piso++) {
+            const top = y - h + piso * h * 0.26;
+            const bot = y - h * 0.18 + piso * h * 0.09 - (2 - piso) * h * 0.12;
+            const ancho = w * (0.55 + piso * 0.25);
+            d += `M${x} ${top} L${x + ancho / 2} ${bot} L${x - ancho / 2} ${bot} Z `;
+        }
+        d += `M${x - 2} ${y - h * 0.2} h4 V${y + 40} h-4 Z `;
+    }
+    const camino = document.createElementNS(SVG_NS, "path");
+    camino.setAttribute("d", d);
+    camino.setAttribute("fill", color);
+    svg.appendChild(camino);
+    const suelo = document.createElementNS(SVG_NS, "rect");
+    suelo.setAttribute("x", -50);
+    suelo.setAttribute("y", base + 6);
+    suelo.setAttribute("width", 1700);
+    suelo.setAttribute("height", 400);
+    suelo.setAttribute("fill", color);
+    svg.appendChild(suelo);
+}
+
+function crearPaisaje() {
+    const montanas = $("#montanas");
+    montanas.innerHTML = `
+        <defs>
+            <radialGradient id="crater" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#ffd27a"/><stop offset=".35" stop-color="#ff7a1a" stop-opacity=".9"/><stop offset="1" stop-color="#ff4a0a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="ladera" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#3a1a0c"/><stop offset="1" stop-color="#1a0b05"/>
+            </linearGradient>
+        </defs>
+        <path d="M-20 400 L-20 250 L90 190 L170 230 L260 160 L360 225 L450 175 L560 240 L640 210 L720 250 L800 400 Z" fill="#2a130a"/>
+        <path d="M1380 400 L1430 220 L1500 250 L1560 190 L1640 240 L1640 400 Z" fill="#2a130a"/>
+        <ellipse class="brillo-crater" cx="1120" cy="95" rx="120" ry="70" fill="url(#crater)" opacity=".75"/>
+        <path d="M760 400 L960 190 Q1020 120 1085 100 L1105 112 L1135 112 L1155 98 Q1220 120 1290 200 L1460 400 Z" fill="url(#ladera)"/>
+        <path d="M1105 112 Q1112 160 1098 200 Q1086 240 1104 290 M1135 112 Q1150 170 1165 215" stroke="#ff6a1a" stroke-width="4" fill="none" opacity=".85"/>
+        <ellipse cx="1120" cy="106" rx="24" ry="7" fill="#ffb84a"/>`;
+    montanas.querySelector(".brillo-crater").style.animation = "crepitar 2.6s ease-in-out infinite";
+    montanas.querySelector(".brillo-crater").style.transformOrigin = "1120px 95px";
+
+    pinos($("#bosqueLejano"), 60, 250, 80, 160, "#1a0c06", 11);
+    pinos($("#bosqueCercano"), 34, 200, 110, 200, "#0b0503", 29);
+}
+
+function iniciarBrasas() {
+    const lienzo = $("#brasasFondo");
+    const ctx = lienzo.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let w, h, brasas = [];
+
+    function nueva(inicio) {
+        return {
+            x: Math.random() * w,
+            y: inicio ? Math.random() * h : h + Math.random() * 40,
+            r: (Math.random() * 1.8 + 0.6) * dpr,
+            vy: (Math.random() * 0.9 + 0.35) * dpr,
+            fase: Math.random() * Math.PI * 2,
+            balanceo: Math.random() * 0.8 + 0.2,
+            tono: 18 + Math.random() * 28,
+            vida: 1
+        };
+    }
+
+    function redimensionar() {
+        w = lienzo.width = innerWidth * dpr;
+        h = lienzo.height = innerHeight * dpr;
+        lienzo.style.width = innerWidth + "px";
+        lienzo.style.height = innerHeight + "px";
+        brasas = Array.from({ length: Math.round(innerWidth / 14) }, () => nueva(true));
+    }
+
+    function dibujar() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.globalCompositeOperation = "lighter";
+        for (const b of brasas) {
+            b.y -= b.vy;
+            b.fase += 0.02;
+            b.x += Math.sin(b.fase) * b.balanceo;
+            b.vida = Math.min(1, b.y / (h * 0.9));
+            if (b.y < -10 || b.vida <= 0.02) Object.assign(b, nueva(false));
+            const alfa = Math.max(0, b.vida) * (0.6 + 0.4 * Math.sin(b.fase * 3));
+            ctx.fillStyle = `hsla(${b.tono}, 100%, 60%, ${alfa * 0.25})`;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r * 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = `hsla(${b.tono + 10}, 100%, 72%, ${alfa})`;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalCompositeOperation = "source-over";
+        if (!reducirMovimiento) requestAnimationFrame(dibujar);
+    }
+
+    redimensionar();
+    addEventListener("resize", redimensionar);
+    requestAnimationFrame(dibujar);
+}
+
+
+/* =========================================================
+   9. VISOR DE IMÁGENES Y ATAJOS
+   ========================================================= */
+function prepararAmpliables() {
+    informacion.querySelectorAll(".ampliar").forEach((b) => {
+        b.addEventListener("click", () => {
+            const visor = $("#visor");
+            visor.querySelector("img").src = b.dataset.src;
+            visor.querySelector("img").alt = b.querySelector("img").alt;
+            visor.classList.add("abierto");
+        });
+    });
+}
+
+function crearAtajos(contenedor) {
+    Object.entries(ZONAS).forEach(([id, z]) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.dataset.zona = id;
+        chip.style.setProperty("--c", z.luz);
+        chip.textContent = z.nombre;
+        chip.addEventListener("click", () => mostrar(id));
+        chip.addEventListener("mouseenter", () => iluminar(id));
+        chip.addEventListener("mouseleave", apagar);
+        contenedor.appendChild(chip);
+    });
+}
+
+
+/* =========================================================
+   INICIO
+   ========================================================= */
+function iniciar() {
+    crearPaisaje();
+    iniciarBrasas();
+    construirLuces();
+    crearAmbiente();
+    crearAtajos($("#atajos"));
+    crearAtajos($("#atajosBienvenida"));
+    escalarAreas();
+    new ResizeObserver(escalarAreas).observe(mapa);
+
+    areas.forEach((area) => {
+        const id = area.dataset.zona;
+        area.addEventListener("click", (e) => { e.preventDefault(); mostrar(id); });
+        area.addEventListener("mouseover", (e) => { iluminar(id); mostrarEtiqueta(id, e.clientX, e.clientY); });
+        area.addEventListener("mousemove", (e) => moverEtiqueta(e.clientX, e.clientY));
+        area.addEventListener("mouseout", apagar);
+        area.addEventListener("focus", () => { const p = centroArea(area); iluminar(id); mostrarEtiqueta(id, p.x, p.y); });
+        area.addEventListener("blur", apagar);
+    });
+
+    ["enlace1", "enlace2", "enlace3"].forEach((e) => document.getElementById(e).addEventListener("click", irASeccion));
+    informacion.addEventListener("scroll", actualizarProgreso, { passive: true });
+
+    $("#formulario").addEventListener("submit", mostrarValoracion);
+    $("#botonValorar").addEventListener("pointerdown", efectoOnda);
+    $("#valoracion").addEventListener("input", (e) => { $("#contador").textContent = e.target.value.length + "/140"; });
+
+    $("#visor").addEventListener("click", () => $("#visor").classList.remove("abierto"));
+    addEventListener("keydown", (e) => { if (e.key === "Escape") $("#visor").classList.remove("abierto"); });
+
+    // Intro (solo una vez por sesión)
+    const intro = $("#intro");
+    const cerrarIntro = () => {
+        intro.classList.add("fuera");
+        document.body.classList.add("listo");
+        setTimeout(() => intro.remove(), 1300);
+        try { sessionStorage.setItem("introVista3F", "1"); } catch (e) { /* sin almacenamiento */ }
+    };
+    let vista = false;
+    try { vista = sessionStorage.getItem("introVista3F") === "1"; } catch (e) { /* sin almacenamiento */ }
+    if (vista || reducirMovimiento) {
+        intro.remove();
+        document.body.classList.add("listo");
+    } else {
+        intro.addEventListener("click", cerrarIntro);
+        setTimeout(() => { if (document.body.contains(intro)) cerrarIntro(); }, 3600);
+    }
+
+    const desdeURL = location.hash.slice(1);
+    if (ZONAS[desdeURL]) mostrar(desdeURL);
+}
+
+if (mapa.complete) iniciar(); else mapa.addEventListener("load", iniciar);
+</script>
+</body>
+</html>

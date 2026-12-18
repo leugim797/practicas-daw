@@ -1,0 +1,70 @@
+/* Vistas de cerca (DESIGN.md sección 7): zonas pulsables, transición de cámara F19 y pistas sobre la imagen */
+
+/* Zonas pulsables de la habitación: transparentes, con borde al pasar el ratón; el foco lo da button:focus-visible */
+.zona-objeto { position: absolute; z-index: 10; padding: 0; background: transparent; border: 0; border-radius: calc(8 * var(--u)); cursor: pointer; outline: none; }
+
+/* Contornos de resaltado (DESIGN-zonas.md, Etapa 8): se encienden solo con hover o foco de la zona hermana anterior */
+.contorno { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; }
+.contorno path { fill: var(--arcano); fill-opacity: 0; stroke: var(--arcano); stroke-opacity: 0; stroke-width: 2; stroke-linejoin: round; filter: drop-shadow(0 0 5px rgb(162 141 255 / .7)); transition: fill-opacity .18s ease-out, stroke-opacity .18s ease-out; }
+:is(.zona-objeto, .zona-pulsable, .zona-atril):hover + .contorno path { fill-opacity: .14; stroke-opacity: .6; }
+:is(.zona-objeto, .zona-pulsable, .zona-atril):focus-visible + .contorno path { fill: var(--foco); fill-opacity: .14; stroke: var(--foco); stroke-opacity: 1; stroke-width: 2.5; filter: drop-shadow(0 0 6px rgb(254 208 151 / .6)); }
+/* Atril: el pergamino es claro y el relleno al 14 % no se ve; más relleno y un halo oscuro para que se lea sobre el papel */
+.zona-atril:hover + .contorno path { fill-opacity: .35; stroke-opacity: .9; stroke-width: 3; filter: drop-shadow(0 0 2px var(--fondo)) drop-shadow(0 0 5px rgb(162 141 255 / .7)); }
+.zona-atril:focus-visible + .contorno path { fill-opacity: .5; stroke-width: 3.5; filter: drop-shadow(0 0 2px var(--fondo)) drop-shadow(0 0 6px rgb(254 208 151 / .6)); }
+/* Sin rectángulo de foco: más específico que button:focus-visible de base.css; el foco lo da el contorno */
+button.zona-objeto:focus-visible, button.zona-pulsable:focus-visible, button.zona-atril:focus-visible { outline: none; }
+/* Frascos de la balda: imágenes decorativas bajo las zonas, sin recibir clics */
+.frascos-balda { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8; }
+
+/* Transición de cámara. Cada estado lleva la transición con la que se llega a él: sin .camara = salir, con .camara = entrar */
+#fondoHabitacion, #escena { transform-origin: var(--cam-x, 50%) var(--cam-y, 50%); transition: transform 500ms cubic-bezier(.45, 0, .2, 1) 100ms; }
+#lienzo.camara #fondoHabitacion, #lienzo.camara #escena { transform: scale(var(--cam-zoom, 1)); transition: transform 600ms cubic-bezier(.45, 0, .2, 1); }
+/* HUD (todo lo que no es imagen, escena, velos ni vistas): vuelve en 400-600 ms y se va en 0-200 ms */
+#lienzo > :not(#fondoHabitacion):not(#escena):not(#velo-oscuridad):not(#vineta-peligro):not(#vistaCerca):not(#vistaPergamino):not(#dialogoReiniciar):not(#aviso):not(#vistaFin):not(#dialogoProfesor) {
+  transition: opacity 200ms ease-out 400ms;
+}
+#lienzo.camara > :not(#fondoHabitacion):not(#escena):not(#velo-oscuridad):not(#vineta-peligro):not(#vistaCerca):not(#vistaPergamino):not(#dialogoReiniciar):not(#aviso):not(#vistaFin):not(#dialogoProfesor) {
+  opacity: 0; transition: opacity 200ms ease-in;
+}
+
+/* La vista entra con fundido y escala 1,04 -> 1 en 350-700 ms; sale en 0-250 ms (la escala se recoloca ya invisible) */
+#vistaCerca { position: absolute; inset: 0; z-index: 20; opacity: 0; transform: scale(1.04); transition: opacity 250ms ease-in, transform 0s linear 250ms; }
+#vistaCerca[hidden] { display: none; }
+#vistaCerca.visible { opacity: 1; transform: none; transition: opacity 350ms ease-out 350ms, transform 350ms ease-out 350ms; }
+#vistaCerca .fondo-vista { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+#vistaCerca .capa-vista { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.seccion-vista { position: absolute; inset: 0; }
+.seccion-vista[hidden] { display: none; }
+#botonCerrarVista { position: absolute; z-index: 11; left: calc(1312 * var(--u)); top: calc(16 * var(--u)); width: calc(48 * var(--u)); height: calc(48 * var(--u)); font-size: calc(20 * var(--u)); line-height: 1; padding: 0; }
+
+/* Zonas pulsables dentro de la vista (libros, reloj de arena, ventana de la torre) */
+.zona-pulsable { position: absolute; padding: 0; background: transparent; border: 0; border-radius: calc(8 * var(--u)); cursor: pointer; outline: none; }
+/* Ventana liberada: resplandor ámbar que sigue el arco del contorno (sin caja); hover y foco siguen mandando */
+#ventanaTorre.liberada:not(:hover):not(:focus-visible) + .contorno path { fill: var(--vela); fill-opacity: .35; stroke: var(--vela); stroke-opacity: 1; filter: drop-shadow(0 0 6px var(--vela)); }
+
+/* Nota de pista: panel HUD con la pista a 20 px y, la primera vez, el maná ganado */
+.nota-pista { display: flex; flex-direction: column; justify-content: center; gap: calc(4 * var(--u)); font-size: var(--t-libro); line-height: 1.3; color: var(--texto); }
+.nota-mana { font-size: var(--t-base); font-weight: 700; color: var(--arcano); }
+
+/* Manual: tabla de runas (2 columnas x 5) y frases vagas, sobre papel */
+.tabla-runas { position: absolute; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0, "calt" 0; margin: 0; padding: 0; list-style: none; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; color: var(--tinta); font-size: var(--t-libro); font-variant-numeric: tabular-nums; }
+.tabla-runas li { display: flex; align-items: center; gap: calc(8 * var(--u)); }
+.tabla-runas .runa-icono { width: calc(28 * var(--u)); height: calc(28 * var(--u)); }
+/* geometricPrecision: sin él, con el texto inclinado las "c" se pegan a la "a"/"e" y parecen "œ" */
+.frases-manual { position: absolute; text-rendering: geometricPrecision; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0, "calt" 0; margin: 0; padding: 0; list-style: none; box-sizing: border-box; color: var(--tinta-2); font-size: var(--t-base); line-height: 1.3; font-style: italic; }
+.frases-manual li + li { margin-top: calc(8 * var(--u)); }
+
+/* Frascos y estrellas dibujados por el código */
+.frasco .liquido { fill: var(--arcano); opacity: .8; }
+.frasco .marca { stroke: var(--texto); stroke-width: 2; }
+.frasco .numero-marca { fill: var(--texto); font-family: var(--fuente-texto); font-size: 18px; font-weight: 700; paint-order: stroke; stroke: var(--fondo); stroke-width: 3px; font-variant-numeric: tabular-nums; }
+.estrella { fill: var(--acento-100); stroke: var(--vela); stroke-width: 1; stroke-linejoin: round; }
+
+/* Reducción de movimiento: sin escala, fundido cruzado de 200 ms */
+@media (prefers-reduced-motion: reduce) {
+  #fondoHabitacion, #escena, #lienzo.camara #fondoHabitacion, #lienzo.camara #escena { transform: none; transition: none; }
+  #lienzo > :not(#fondoHabitacion):not(#escena):not(#velo-oscuridad):not(#vineta-peligro):not(#vistaCerca):not(#vistaPergamino):not(#dialogoReiniciar):not(#aviso):not(#vistaFin):not(#dialogoProfesor),
+  #lienzo.camara > :not(#fondoHabitacion):not(#escena):not(#velo-oscuridad):not(#vineta-peligro):not(#vistaCerca):not(#vistaPergamino):not(#dialogoReiniciar):not(#aviso):not(#vistaFin):not(#dialogoProfesor) { transition: opacity 200ms linear; }
+  #vistaCerca, #vistaCerca.visible { transform: none; transition: opacity 200ms linear; }
+  .contorno path { transition: none; }
+}

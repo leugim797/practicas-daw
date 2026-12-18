@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La cocina - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body data-sonido="fuego">
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>La cocina</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<!-- Dos columnas: texto y opciones a la izquierda, imagen fija a la derecha -->
+<div class="dos-columnas">
+<div class="escena">
+<img class="escena-img" src="img/10-cocina.webp" alt="Cocina con una olla hirviendo y un guiso rojo oscuro sobre la mesa">
+</div>
+<div class="columna-texto">
+<!-- Texto de la escena -->
+<p>Entras por la ventana a una cocina con una olla hirviendo y un guiso de color rojo oscuro. No hay nadie. Tienes hambre y miedo. En la pared, dos puertas: la escalera de servicio y una despensa.</p>
+<!-- Opciones: el valor de cada opción es la página destino -->
+<form id="formularioAccion" novalidate>
+<div class="campo"><label for="selectorAccion">¿Qué haces?</label>
+<select id="selectorAccion" name="accion">
+<option value="final-veneno.html">Probar el guiso</option>
+<option value="08-galeria.html">Subir por la escalera de servicio</option>
+<option value="13-bodega.html">Entrar en la despensa</option>
+</select></div>
+<button class="btn" type="submit">Elegir</button>
+</form>
+</div>
+</div>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// Sin servidor: el valor de cada opción es la página destino, así que el envío solo navega (conservando el estado)
+const formularioAccion = document.getElementById("formularioAccion");
+const selectorAccion = document.getElementById("selectorAccion");
+formularioAccion.addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  Juego.irA(selectorAccion.value);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La cena del Conde - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body data-sonido="fuego">
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>La cena del Conde</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<!-- Dos columnas: texto y opciones a la izquierda, imagen fija a la derecha -->
+<div class="dos-columnas">
+<div class="escena">
+<img class="escena-img" src="img/12-cena.webp" alt="El conde Vladislav, pálido, ofrece una copa mientras Igor sostiene un candelabro">
+</div>
+<div class="columna-texto">
+<!-- Texto de la escena -->
+<p>El Conde Vladislav se vuelve: piel de cera, ojos rojos y una sonrisa elegante. «Llevo cinco siglos solo. Bebe de mi copa y vivirás para siempre. Tienes <strong>diez segundos</strong> para decidir.» Detrás de él, Igor sostiene un candelabro con la mano temblorosa.</p>
+<!-- Cuenta atrás -->
+<p class="cuenta" role="timer" aria-live="off">Tiempo: <span id="segundosRestantes">10</span> s</p>
+<!-- Opciones: elecciones que llevan a otras escenas -->
+<ul class="opciones">
+<li><a class="opcion" href="final-vampiro.html">Aceptar la copa</a></li>
+<li><a class="opcion" href="17-persecucion.html">Rechazarla y salir corriendo</a></li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// Cuenta atrás: si el tiempo se agota sin decidir, el vampiro ataca (final automático).
+let segundosRestantes = 10;
+const textoSegundos = document.getElementById("segundosRestantes");
+const temporizador = setInterval(function () {
+  segundosRestantes--;
+  textoSegundos.textContent = segundosRestantes;
+  if (segundosRestantes <= 0) {
+    clearInterval(temporizador);
+    Juego.irA("final-vampiro.html");
+  }
+}, 1000);
+// Al elegir una opción se para la cuenta atrás para que no pise la navegación elegida
+document.querySelectorAll(".opciones a").forEach(function (enlaceOpcion) {
+  enlaceOpcion.addEventListener("click", function () { clearInterval(temporizador); });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="720" viewBox="0 0 1250 720">
+<rect width="1250" height="720" fill="#ffffff"/>
+<text x="125.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="26" fill="#183454">Rectángulo</text>
+<polygon points="50.0,140.0 200.0,140.0 200.0,240.0 50.0,240.0" fill="#96bee6" stroke="#1f4e79" stroke-width="4" stroke-linejoin="round"/>
+<line x1="50.0" y1="264.0" x2="200.0" y2="264.0" stroke="#c02828" stroke-width="2.5"/>
+<polygon points="50.0,264.0 58.3,267.5 58.3,260.5" fill="#c02828"/>
+<polygon points="200.0,264.0 191.7,260.5 191.7,267.5" fill="#c02828"/>
+<text x="125.0" y="284.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">b</text>
+<line x1="224.0" y1="140.0" x2="224.0" y2="240.0" stroke="#c02828" stroke-width="2.5"/>
+<polygon points="224.0,140.0 220.5,148.3 227.5,148.3" fill="#c02828"/>
+<polygon points="224.0,240.0 227.5,231.7 220.5,231.7" fill="#c02828"/>
+<text x="240.0" y="190.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">a</text>
+<text x="375.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="26" fill="#183454">Triángulo</text>
+<polygon points="375.0,135.0 455.0,245.0 295.0,245.0" fill="#96bee6" stroke="#1f4e79" stroke-width="4" stroke-linejoin="round"/>
+<line x1="375.0" y1="135.0" x2="375.0" y2="245.0" stroke="#c02828" stroke-width="2.5" stroke-dasharray="8 6"/>
+<line x1="364.0" y1="245.0" x2="364.0" y2="234.0" stroke="#c02828" stroke-width="2"/>
+<line x1="364.0" y1="234.0" x2="375.0" y2="234.0" stroke="#c02828" stroke-width="2"/>
+<text x="389.0" y="195.0" text-anchor="start" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">a</text>
+<line x1="295.0" y1="269.0" x2="455.0" y2="269.0" stroke="#c02828" stroke-width="2.5"/>
+<polygon points="295.0,269.0 303.3,272.5 303.3,265.5" fill="#c02828"/>
+<polygon points="455.0,269.0 446.7,265.5 446.7,272.5" fill="#c02828"/>
+<text x="375.0" y="289.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">b</text>
+<text x="625.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="26" fill="#183454">Rombo</text>
+<polygon points="625.0,115.0 695.0,190.0 625.0,265.0 555.0,190.0" fill="#96bee6" stroke="#1f4e79" stroke-width="4" stroke-linejoin="round"/>
+<line x1="625.0" y1="115.0" x2="625.0" y2="265.0" stroke="#c02828" stroke-width="2.5" stroke-dasharray="8 6"/>
+<line x1="555.0" y1="190.0" x2="695.0" y2="190.0" stroke="#c02828" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="633.0" y="152.0" text-anchor="start" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">D</text>
+<text x="667.0" y="178.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">d</text>
+<text x="875.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="26" fill="#183454">Cuadrado</text>
+<polygon points="820.0,135.0 930.0,135.0 930.0,245.0 820.0,245.0" fill="#96bee6" stroke="#1f4e79" stroke-width="4" stroke-linejoin="round"/>
+<line x1="820.0" y1="135.0" x2="930.0" y2="245.0" stroke="#c02828" stroke-width="2.5" stroke-dasharray="8 6"/>
+<line x1="930.0" y1="135.0" x2="820.0" y2="245.0" stroke="#c02828" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="845.0" y="190.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">D</text>
+<text x="875.0" y="160.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">d</text>
+<line x1="820.0" y1="269.0" x2="930.0" y2="269.0" stroke="#c02828" stroke-width="2.5"/>
+<polygon points="820.0,269.0 828.3,272.5 828.3,265.5" fill="#c02828"/>
+<polygon points="930.0,269.0 921.7,265.5 921.7,272.5" fill="#c02828"/>
+<text x="875.0" y="289.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">ℓ</text>
+<line x1="954.0" y1="135.0" x2="954.0" y2="245.0" stroke="#c02828" stroke-width="2.5"/>
+<polygon points="954.0,135.0 950.5,143.3 957.5,143.3" fill="#c02828"/>
+<polygon points="954.0,245.0 957.5,236.7 950.5,236.7" fill="#c02828"/>
+<text x="970.0" y="190.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">ℓ</text>
+<text x="1125.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="26" fill="#183454">Paralelogramo</text>
+<polygon points="1050.0,235.0 1180.0,235.0 1200.0,145.0 1070.0,145.0" fill="#96bee6" stroke="#1f4e79" stroke-width="4" stroke-linejoin="round"/>
+<line x1="1070.0" y1="145.0" x2="1070.0" y2="235.0" stroke="#c02828" stroke-width="2.5" stroke-dasharray="8 6"/>
+<line x1="1081.0" y1="235.0" x2="1081.0" y2="224.0" stroke="#c02828" stroke-width="2"/>
+<line x1="1081.0" y1="224.0" x2="1070.0" y2="224.0" stroke="#c02828" stroke-width="2"/>
+<text x="1079.0" y="188.0" text-anchor="start" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">a</text>
+<line x1="1050.0" y1="259.0" x2="1180.0" y2="259.0" stroke="#c02828" stroke-width="2.5"/>
+<polygon points="1050.0,259.0 1058.3,262.5 1058.3,255.5" fill="#c02828"/>
+<polygon points="1180.0,259.0 1171.7,255.5 1171.7,262.5" fill="#c02828"/>
+<text x="1115.0" y="279.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">b</text>
+<text x="156.0" y="400.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="26" fill="#183454">Trapecio</text>
+<polygon points="76.0,605.0 236.0,605.0 201.0,505.0 111.0,505.0" fill="#96bee6" stroke="#1f4e79" stroke-width="4" stroke-linejoin="round"/>
+<line x1="111.0" y1="505.0" x2="111.0" y2="605.0" stroke="#c02828" stroke-width="2.5" stroke-dasharray="8 6"/>
+<line x1="122.0" y1="605.0" x2="122.0" y2="594.0" stroke="#c02828" stroke-width="2"/>
+<line x1="122.0" y1="594.0" x2="111.0" y2="594.0" stroke="#c02828" stroke-width="2"/>
+<text x="120.0" y="555.0" text-anchor="start" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">a</text>
+<line x1="111.0" y1="485.0" x2="201.0" y2="485.0" stroke="#c02828" stroke-width="2.5"/>
+<polygon points="111.0,485.0 119.3,488.5 119.3,481.5" fill="#c02828"/>
+<polygon points="201.0,485.0 192.7,481.5 192.7,488.5" fill="#c02828"/>
+<text x="156.0" y="467.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">b</text>
+<line x1="76.0" y1="629.0" x2="236.0" y2="629.0" stroke="#c02828" stroke-width="2.5"/>
+<polygon points="76.0,629.0 84.3,632.5 84.3,625.5" fill="#c02828"/>
+<polygon points="236.0,629.0 227.7,625.5 227.7,632.5" fill="#c02828"/>
+<text x="156.0" y="649.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">B</text>
+<text x="468.5" y="400.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="26" fill="#183454">Romboide</text>
+<polygon points="468.5,485.0 528.5,540.0 468.5,630.0 408.5,540.0" fill="#96bee6" stroke="#1f4e79" stroke-width="4" stroke-linejoin="round"/>
+<line x1="468.5" y1="485.0" x2="468.5" y2="630.0" stroke="#c02828" stroke-width="2.5" stroke-dasharray="8 6"/>
+<line x1="408.5" y1="540.0" x2="528.5" y2="540.0" stroke="#c02828" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="474.5" y="595.0" text-anchor="start" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">D</text>
+<text x="502.5" y="557.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">d</text>
+<text x="781.0" y="400.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="26" fill="#183454">Polígono regular</text>
+<polygon points="846.0,555.0 813.5,611.3 748.5,611.3 716.0,555.0 748.5,498.7 813.5,498.7" fill="#96bee6" stroke="#1f4e79" stroke-width="4" stroke-linejoin="round"/>
+<line x1="781.0" y1="555.0" x2="846.0" y2="555.0" stroke="#1f4e79" stroke-width="2"/>
+<line x1="781.0" y1="555.0" x2="813.5" y2="611.3" stroke="#1f4e79" stroke-width="2"/>
+<line x1="781.0" y1="555.0" x2="748.5" y2="611.3" stroke="#1f4e79" stroke-width="2"/>
+<line x1="781.0" y1="555.0" x2="716.0" y2="555.0" stroke="#1f4e79" stroke-width="2"/>
+<line x1="781.0" y1="555.0" x2="748.5" y2="498.7" stroke="#1f4e79" stroke-width="2"/>
+<line x1="781.0" y1="555.0" x2="813.5" y2="498.7" stroke="#1f4e79" stroke-width="2"/>
+<line x1="781.0" y1="555.0" x2="781.0" y2="611.3" stroke="#c02828" stroke-width="2.5" stroke-dasharray="8 6"/>
+<line x1="770.0" y1="611.3" x2="770.0" y2="600.3" stroke="#c02828" stroke-width="2"/>
+<line x1="770.0" y1="600.3" x2="781.0" y2="600.3" stroke="#c02828" stroke-width="2"/>
+<text x="789.0" y="585.1" text-anchor="start" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">a</text>
+<line x1="748.5" y1="635.3" x2="813.5" y2="635.3" stroke="#c02828" stroke-width="2.5"/>
+<polygon points="748.5,635.3 756.8,638.8 756.8,631.8" fill="#c02828"/>
+<polygon points="813.5,635.3 805.2,631.8 805.2,638.8" fill="#c02828"/>
+<text x="781.0" y="655.3" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">ℓ</text>
+<text x="1093.5" y="400.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="26" fill="#183454">Círculo</text>
+<circle cx="1093.5" cy="555.0" r="65" fill="#96bee6" stroke="#1f4e79" stroke-width="4"/>
+<line x1="1093.5" y1="555.0" x2="1158.5" y2="555.0" stroke="#c02828" stroke-width="2.5" stroke-dasharray="8 6"/>
+<circle cx="1093.5" cy="555.0" r="4" fill="#c02828"/>
+<text x="1125.5" y="541.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Serif, Georgia, serif" font-style="italic" font-weight="bold" font-size="24" fill="#c02828">r</text>
+</svg>

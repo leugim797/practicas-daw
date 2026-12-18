@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El dormitorio del conde - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body>
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>El dormitorio del conde</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<!-- Dos columnas: texto y opciones a la izquierda, imagen fija a la derecha -->
+<div class="dos-columnas">
+<div class="escena">
+<img class="escena-img" src="img/14-dormitorio.webp" alt="Dormitorio con cama con dosel, un cofre y una joven encadenada a la pared">
+</div>
+<div class="columna-texto">
+<!-- Texto de la escena -->
+<p>Una cama con dosel, un cofre de joyas y, encadenada a la pared, una joven de ojos cansados. Se llama <strong>Elena</strong> y su padre, cazador de vampiros, murió en esa casa. «Sácame de aquí y te ayudaré. Mi padre dejó su estaca de espino en la capilla», susurra. Las cadenas son viejas pero firmes.</p>
+<!-- Opciones: elecciones que llevan a otras escenas -->
+<ul class="opciones">
+<li id="opcionLiberar" hidden><a class="opcion" href="20-establos.html">Romper las cadenas y huir con ella</a></li>
+<li><a class="opcion" href="16-capilla.html">Ir a la capilla a por la estaca (dejando a Elena)</a></li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+<script>
+// Las cadenas solo se abren con la llave: sin ella se muestra un aviso y la opción no aparece
+const opcionLiberar = document.getElementById("opcionLiberar");
+if (Juego.tiene("llave")) {
+  opcionLiberar.hidden = false;
+} else {
+  const avisoCadenas = document.createElement("p");
+  avisoCadenas.className = "pista";
+  avisoCadenas.textContent = "Te falta algo para abrir los grilletes: sin la llave adecuada no puedes liberar a Elena.";
+  opcionLiberar.parentNode.before(avisoCadenas);
+}
+</script>
+</body>
+</html>

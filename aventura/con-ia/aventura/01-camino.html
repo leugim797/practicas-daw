@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El camino - La Mansión del Conde Vladislav</title>
+<!-- Fuentes con preconnect y display=swap; si no cargan, Georgia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/estilos.css">
+</head>
+<body data-sonido="lobos">
+<main>
+<!-- Cabecera: título de la escena -->
+<h1>El camino</h1>
+<!-- Imagen de la escena (si falta el PNG se ve un marco con el texto alternativo) -->
+<!-- Dos columnas: texto y opciones a la izquierda, imagen fija a la derecha -->
+<div class="dos-columnas">
+<div class="escena">
+<img class="escena-img" src="img/01-camino.webp" alt="Camino embarrado en el bosque de Transilvania bajo la tormenta, con un pino partido por un rayo y las torres de una mansión a lo lejos">
+</div>
+<div class="columna-texto">
+<!-- Texto de la escena -->
+<p>La tormenta te sorprende en mitad del bosque de Transilvania. Un rayo parte un pino y los caballos huyen con el carruaje, dejándote solo en el camino embarrado. A lo lejos, entre la lluvia, ves las torres de una mansión con una ventana iluminada. Detrás, el bosque aúlla: lobos, y están cerca.</p>
+<!-- Opciones: elecciones que llevan a otras escenas -->
+<ul class="opciones">
+<li><a class="opcion" href="02-verja.html">Caminar hacia la mansión</a></li>
+<li><a class="opcion" href="final-lobos.html">Refugiarte en el bosque, bajo unas rocas</a></li>
+</ul>
+</div>
+</div>
+</main>
+<!-- Motor común: barra, inventario, bloc y estado en la URL; va antes del script propio -->
+<script src="comun/juego.js"></script>
+</body>
+</html>
